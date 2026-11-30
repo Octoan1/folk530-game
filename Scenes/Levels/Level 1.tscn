@@ -48,6 +48,7 @@ attack_scene = ExtResource("6_1tuqm")
 
 [node name="Skeleton3" parent="." unique_id=996840427 instance=ExtResource("5_vu47i")]
 position = Vector2(459, 536)
+attack_scene = ExtResource("6_1tuqm")
 
 [node name="Skeleton5" parent="." unique_id=1756281921 instance=ExtResource("5_vu47i")]
 position = Vector2(423, 261)
