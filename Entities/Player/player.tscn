@@ -141,11 +141,11 @@ region = Rect2(0, 144, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0bw0x"]
 atlas = ExtResource("3_5c2io")
-region = Rect2(144, 144, 48, 48)
+region = Rect2(96, 144, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_d17g3"]
 atlas = ExtResource("3_5c2io")
-region = Rect2(96, 144, 48, 48)
+region = Rect2(0, 144, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_dv6dp"]
 atlas = ExtResource("3_5c2io")
@@ -157,11 +157,11 @@ region = Rect2(0, 48, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_23o0h"]
 atlas = ExtResource("3_5c2io")
-region = Rect2(144, 48, 48, 48)
+region = Rect2(96, 48, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_pagiw"]
 atlas = ExtResource("3_5c2io")
-region = Rect2(96, 48, 48, 48)
+region = Rect2(0, 48, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ui1ln"]
 atlas = ExtResource("3_5c2io")
@@ -408,7 +408,7 @@ attack_scene = ExtResource("2_5c2io")
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=222711314]
 z_index = 1
 sprite_frames = SubResource("SpriteFrames_bd4fl")
-animation = &"StepRight1"
+animation = &"StepRight2"
 autoplay = "IdleDown"
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=2140788422]
