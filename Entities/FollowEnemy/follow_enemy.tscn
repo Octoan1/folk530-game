@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://ckfqnsylggrm0" path="res://Entities/Skeleton/skeleton.png" id="1_hio5j"]
 [ext_resource type="Script" uid="uid://dd3oy5oxvdeou" path="res://Entities/FollowEnemy/follow_enemy.gd" id="1_yadg8"]
 [ext_resource type="PackedScene" uid="uid://b6ofspxi4atgv" path="res://UI/Health/health_bar.tscn" id="3_noyhk"]
+[ext_resource type="PackedScene" uid="uid://ch7qqyi7n5htd" path="res://Components/Hurtbox/Hurtbox.tscn" id="4_yadg8"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_udimw"]
 
@@ -89,3 +90,5 @@ offset_top = -13.0
 offset_right = -8.0
 offset_bottom = -13.0
 scale = Vector2(0.5, 0.5)
+
+[node name="Hurtbox" parent="." unique_id=1536462536 instance=ExtResource("4_yadg8")]

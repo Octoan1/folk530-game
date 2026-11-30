@@ -30,6 +30,7 @@ var takes_turns: bool = true ## Whether UpdateManager should call take_turn() on
 var is_killable: bool = false ## True if the player can attack them, false otherwise
 var is_animating: bool = false ## True if the entity is animating, false otherwise
 var blocks_vision: bool = false ## True if the entity blocks other entities vision when calling [member GridWorld.get_sight_direction()], false otherwise
+var occupies_cell: bool = true ## Whether this entity claims its grid cell, which blocks other entities from entering it.
 var active_tween: Tween ## The entity's active tween
 var direction_vector: Vector2i: ## The [Vector2i] that corresponds to the entity's [member facing]
 	get:
@@ -44,7 +45,8 @@ func _init() -> void:
 ## Gives the entity their grid position.
 func _enter_tree() -> void:
 	grid_position = GridWorld.world_to_cell(global_position)
-	GridWorld.place_entity(self, grid_position)
+	if occupies_cell:
+		GridWorld.place_entity(self, grid_position)
 	if takes_turns:
 		UpdateManager.register(self)
 
@@ -103,8 +105,8 @@ func get_opposite_direction(dir: Direction) -> Direction:
 	return Direction.LEFT
 
 ## How the entity reacts to taking a hit
-func take_hit(_amount: int = 1) -> void:
-	health_component.damage_health(_amount)
+func take_hit(amount: int = 1) -> void:
+	health_component.damage_health(amount)
 	play_take_damage()
 
 ## Removes the entity from the scene

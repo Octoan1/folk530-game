@@ -12,6 +12,8 @@ func take_turn() -> void:
 	_face_player()
 	
 	try_move()
+	if is_queued_for_deletion():
+		return
 	
 	var target_cell: Vector2i = grid_position + direction_vector
 	var in_front: Entity = GridWorld.get_entity_at(target_cell)
