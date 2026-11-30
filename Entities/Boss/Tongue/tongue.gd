@@ -28,10 +28,12 @@ func play(start_world: Vector2, direction: Vector2i, length: int, segment_length
 		var segment: Sprite2D = Sprite2D.new()
 		segment.texture = body_texture
 		segment.position = Vector2(float(i) * tile_length, 0.0)
+		segment.rotation += deg_to_rad(-90)
 		add_child(segment)
 		body_segments.append(segment)
 	tip = Sprite2D.new()
 	tip.texture = tip_texture
+	tip.rotation += deg_to_rad(-90)
 	add_child(tip)
 	_set_reach(0)
 

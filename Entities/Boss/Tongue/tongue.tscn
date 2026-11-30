@@ -1,15 +1,15 @@
 [gd_scene format=3 uid="uid://dqfm2y4mt6bvk"]
 
 [ext_resource type="Script" uid="uid://btbo7bmjwcu12" path="res://Entities/Boss/Tongue/tongue.gd" id="1_p8dbk"]
-[ext_resource type="Texture2D" uid="uid://2l763jsqwh6y" path="res://Assets/Objects/Road copiar.png" id="2_wbwf4"]
+[ext_resource type="Texture2D" uid="uid://ce3x65l74vsjc" path="res://Entities/Boss/Tongue/tongue.png" id="2_p8dbk"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0t4wu"]
-atlas = ExtResource("2_wbwf4")
-region = Rect2(48, 16, 16, 16)
+atlas = ExtResource("2_p8dbk")
+region = Rect2(0, 0, 32, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ncn0m"]
-atlas = ExtResource("2_wbwf4")
-region = Rect2(16, 0, 16, 16)
+atlas = ExtResource("2_p8dbk")
+region = Rect2(0, 16, 32, 16)
 
 [node name="Tongue" type="Node2D" unique_id=2033756902]
 script = ExtResource("1_p8dbk")
