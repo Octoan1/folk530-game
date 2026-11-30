@@ -75,8 +75,15 @@ func play_attack_animation(cells: Array[Vector2i]) -> void:
 	for att: Attack in attacks:
 		att.end_attack()
 
-func _play_attack_sprite() -> void:
-	sprite.play("Shoot")
+func _play_shoot_sprite() -> void:
+	if facing == Direction.DOWN:
+		sprite.play("ShootDown")
+	elif facing == Direction.UP:
+		sprite.play("ShootUp")
+	elif facing == Direction.LEFT:
+		sprite.play("ShootLeft")
+	elif facing == Direction.RIGHT:
+		sprite.play("ShootRight")
 
 ## Moves the player one step, sliding further if the path includes ice.
 ## If the step is blocked, nothing happens and no turn is spent.
@@ -144,7 +151,7 @@ func try_shoot() -> void:
 		return
 
 	_set_animating(true)
-	_play_attack_sprite()
+	_play_shoot_sprite()
 
 	var target: Entity = GridWorld.get_entity_at(cell)
 	if target != null:
