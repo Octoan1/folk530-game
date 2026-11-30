@@ -19,6 +19,8 @@ func take_turn() -> void:
 		return
 
 	try_move()
+	if is_queued_for_deletion():
+		return
 
 	var target_cell: Vector2i = grid_position + direction_vector
 	var in_front: Entity = GridWorld.get_entity_at(target_cell)
@@ -46,9 +48,9 @@ func update_animation() -> void:
 	if facing == Direction.RIGHT:
 		sprite.flip_h = false
 
-func take_hit(damage: int = 1) -> void:
+func take_hit(amount: int = 1) -> void:
 	AudioManager.play_sfx(SKELETON_DAMAGED, randf_range(.6,1.0), .3)
-	super()
+	super(amount)
 
 func die() -> void:
 	AudioManager.play_sfx(SKELETON_DEATH, randf_range(.6,1.0), .3)

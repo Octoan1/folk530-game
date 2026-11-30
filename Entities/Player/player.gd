@@ -1,15 +1,14 @@
 class_name Player
 extends Entity
 
-@export var temp_data: DialogData
-
 @onready var camera: Camera2D = $Camera2D
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 var step_left: bool = false
 var focus_entity: Entity
 
-const PLAYER_ATTACK:AudioStreamWAV = preload("res://Assets/Sounds/SFX/PlayerAttack.wav")
+const PROJECTILE_SCENE: PackedScene = preload("res://Entities/Projectile/projectile.tscn")
+const PLAYER_ATTACK: AudioStreamWAV = preload("res://Assets/Sounds/SFX/PlayerAttack.wav")
 const SNOW_WALK: AudioStreamWAV = preload("res://Assets/Sounds/SFX/SnowWalk.wav")
 const PLAYER_DAMAGED: AudioStreamWAV = preload("res://Assets/Sounds/SFX/PlayerDamaged.wav")
 const PLAYER_DEATH: AudioStreamWAV = preload("res://Assets/Sounds/SFX/PlayerDeath.wav")
@@ -51,6 +50,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	
 	if event.is_action_pressed("player_attack") and not event.is_echo():
 		try_attack()
+	
+	if event.is_action_pressed("player_shoot"): 
+		try_shoot()
 
 ## updates the idle animation to the direction the player is facing
 func update_animation() -> void:
@@ -72,6 +74,9 @@ func play_attack_animation(cells: Array[Vector2i]) -> void:
 	await get_tree().create_timer(0.1).timeout
 	for att: Attack in attacks:
 		att.end_attack()
+
+func _play_attack_sprite() -> void:
+	sprite.play("Shoot")
 
 ## Moves the player one step, sliding further if the path includes ice.
 ## If the step is blocked, nothing happens and no turn is spent.
@@ -131,6 +136,27 @@ func try_attack() -> void:
 	await play_attack_animation(attack_cells)
 	UpdateManager.run_turn()
 
+## Fires a projectile in the facing direction, or hits whatever is directly in front.
+## Does nothing, and costs no turn, if the cell in front is a wall.
+func try_shoot() -> void:
+	assert(PROJECTILE_SCENE != null, "Player has no projectile_scene assigned")
+	var cell: Vector2i = grid_position + direction_vector
+	if not GridWorld.is_walkable(cell):
+		return
+
+	_set_animating(true)
+	_play_attack_sprite()
+
+	var target: Entity = GridWorld.get_entity_at(cell)
+	if target != null:
+		if target.is_killable:
+			target.take_hit(damage)
+	else:
+		var projectile: Projectile = PROJECTILE_SCENE.instantiate() as Projectile
+		projectile.position = GridWorld.cell_to_world(cell)
+		projectile.facing = facing
+		get_parent().add_child(projectile)
+	UpdateManager.run_turn()
 
 func try_interact() -> void:
 	var ent: Entity = GridWorld.get_entity_at(grid_position + direction_vector)
@@ -172,13 +198,13 @@ func _get_direction(event: InputEvent) -> Vector2i:
 	return Vector2i.ZERO
 
 
-func take_hit(_amount: int = 1) -> void:
+func take_hit(amount: int = 1) -> void:
 	if self.health_component.health == 1:
 			AudioManager.play_sfx(PLAYER_DEATH, randf_range(.9,1.0), .05)
 	else:
 		AudioManager.play_sfx(PLAYER_DAMAGED, randf_range(.9,1.0), .05)
 	
-	super()
+	super(amount)
 
 ## Restarts the level from the start or previous checkpoint
 func die() -> void:
@@ -187,7 +213,7 @@ func die() -> void:
 func _on_animated_sprite_2d_animation_finished() -> void:
 	if sprite.animation.begins_with("Step"):
 		update_animation()
-	if sprite.animation.begins_with("Attack"):
+	if sprite.animation.begins_with("Attack") or sprite.animation.begins_with("Shoot"):
 		_set_animating(false)
 		update_animation()
 	
