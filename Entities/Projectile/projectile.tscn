@@ -1,11 +1,7 @@
 [gd_scene format=3 uid="uid://dkg2gjc58x5g2"]
 
 [ext_resource type="Script" uid="uid://m51s5k4bquma" path="res://Entities/Projectile/projectile.gd" id="1_run57"]
-[ext_resource type="Texture2D" uid="uid://ddlc0vcbeaev8" path="res://Assets/Objects/Baby Chicken Yellow.png" id="2_gk7te"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_0t4wu"]
-atlas = ExtResource("2_gk7te")
-region = Rect2(32, 32, 16, 16)
+[ext_resource type="Texture2D" uid="uid://dy2jj3lli71r6" path="res://Entities/Projectile/arrow-Sheet.png" id="2_gk7te"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0t4wu"]
 size = Vector2(8, 8)
@@ -15,8 +11,7 @@ script = ExtResource("1_run57")
 metadata/_custom_type_script = "uid://m51s5k4bquma"
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=202753471]
-position = Vector2(0, -3)
-texture = SubResource("AtlasTexture_0t4wu")
+texture = ExtResource("2_gk7te")
 
 [node name="HitArea" type="Area2D" parent="." unique_id=1302418617]
 collision_layer = 0
