@@ -139,6 +139,14 @@ region = Rect2(48, 144, 48, 48)
 atlas = ExtResource("3_5c2io")
 region = Rect2(0, 144, 48, 48)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_0bw0x"]
+atlas = ExtResource("3_5c2io")
+region = Rect2(144, 144, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d17g3"]
+atlas = ExtResource("3_5c2io")
+region = Rect2(96, 144, 48, 48)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_dv6dp"]
 atlas = ExtResource("3_5c2io")
 region = Rect2(48, 48, 48, 48)
@@ -146,6 +154,14 @@ region = Rect2(48, 48, 48, 48)
 [sub_resource type="AtlasTexture" id="AtlasTexture_01ng6"]
 atlas = ExtResource("3_5c2io")
 region = Rect2(0, 48, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_23o0h"]
+atlas = ExtResource("3_5c2io")
+region = Rect2(144, 48, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pagiw"]
+atlas = ExtResource("3_5c2io")
+region = Rect2(96, 48, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ui1ln"]
 atlas = ExtResource("3_5c2io")
@@ -326,8 +342,19 @@ animations = [{
 "texture": SubResource("AtlasTexture_avsg8")
 }],
 "loop": 0,
-"name": &"StepLeft",
-"speed": 6.0
+"name": &"StepLeft1",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0bw0x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d17g3")
+}],
+"loop": 0,
+"name": &"StepLeft2",
+"speed": 4.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -337,8 +364,19 @@ animations = [{
 "texture": SubResource("AtlasTexture_01ng6")
 }],
 "loop": 0,
-"name": &"StepRight",
-"speed": 6.0
+"name": &"StepRight1",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_23o0h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pagiw")
+}],
+"loop": 0,
+"name": &"StepRight2",
+"speed": 4.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -370,7 +408,7 @@ attack_scene = ExtResource("2_5c2io")
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=222711314]
 z_index = 1
 sprite_frames = SubResource("SpriteFrames_bd4fl")
-animation = &"StepRight"
+animation = &"StepRight1"
 autoplay = "IdleDown"
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=2140788422]
