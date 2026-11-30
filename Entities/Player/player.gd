@@ -87,7 +87,6 @@ func try_move(direction: Vector2i) -> void:
 	var blocker: Entity = GridWorld.get_entity_at(target_cell)
 	if blocker != null:
 		if not blocker.on_bumped(direction):
-			blocker.on_walked_into(self)
 			return
 
 	var path: Array[Vector2i] = get_slide_path(grid_position, direction)
@@ -100,7 +99,6 @@ func try_move(direction: Vector2i) -> void:
 	
 	GridWorld.move_entity(self, path.back())
 	slide_along(path, SPEED)
-	notify_slide_collision(path, direction)
 	UpdateManager.run_turn()
 	
 	if path.size() > 2:

@@ -6,27 +6,33 @@ extends Entity
 ## How long the projectile takes to cross one cell, in seconds.
 @export var step_duration: float = 0.05
 
-## True once the projectile has hit something and is waiting to disappear.
-var is_spent: bool = false
+@onready var hit_area: Area2D = $HitArea
 
+## True once the projectile's flight is over and it is waiting to be removed.
+var is_spent: bool = false
+## True once the projectile has damaged something.
+var has_hit: bool = false
+## True until the first turn after firing, so the projectile appears and waits one turn.
 var just_spawned: bool = true
 
-## Sets the projectile to act from the turn list, before the enemies do.
+## Sets the projectile to act from the turn list, without blocking any cell.
 func _init() -> void:
 	super()
 	takes_turns = true
+	occupies_cell = false
 	priority = -10
 
-## Points the sprite the way the projectile is travelling.
+## Points the sprite the way the projectile travels and starts listening for hits.
 func _ready() -> void:
 	super()
 	update_animation()
+	hit_area.area_entered.connect(_on_hit_area_entered)
 
 ## Rotates the sprite to match the facing direction.
 func update_animation() -> void:
 	rotation = Vector2(direction_vector).angle()
 
-## Moves the projectile forward, stopping at the first thing in its way.
+## Moves the projectile forward, ending its flight at a wall or at the first entity.
 func take_turn() -> void:
 	if just_spawned:
 		just_spawned = false
@@ -43,45 +49,41 @@ func take_turn() -> void:
 		if not GridWorld.is_walkable(next_cell):
 			blocked = true
 			break
-		var target: Entity = GridWorld.get_entity_at(next_cell)
-		if target != null:
-			_hit(target)
-			blocked = true
-			break
 		path.append(next_cell)
 		current = next_cell
+		if GridWorld.is_occupied(next_cell):
+			blocked = true
+			break
 
 	if not path.is_empty():
-		GridWorld.move_entity(self, path.back())
-		if _is_move_visible(path):
-			slide_along(path, step_duration)
-		else:
-			position = GridWorld.cell_to_world(grid_position)
-
+		grid_position = path.back()
+		slide_along(path, step_duration)
 	if blocked:
 		_despawn()
 
-## Applies this projectile's damage to an entity, if the rules say it can be hurt.
-## [param target] The entity the projectile ran into.
-func _hit(target: Entity) -> void:
-	if target.is_killable:
-		target.take_hit(damage)
+## Damages the entity whose hurtbox the projectile touched, then removes the projectile.
+## [param area] The area that overlapped the projectile's hit area.
+func _on_hit_area_entered(area: Area2D) -> void:
+	if has_hit:
+		return
+	var hurtbox: Hurtbox = area as Hurtbox
+	if hurtbox == null:
+		return
+	var target: Entity = hurtbox.entity
+	if not is_instance_valid(target) or target.is_queued_for_deletion():
+		return
+	has_hit = true
+	target.take_hit(damage)
+	_despawn(true)
 
-## Removes the projectile from the game logic now, and from the screen once it
-## has finished sliding.
-func _despawn() -> void:
+## Ends the projectile's flight.
+## [param immediately] If true, the projectile is removed now. Otherwise it is removed
+## once it has finished sliding.
+func _despawn(immediately: bool = false) -> void:
 	is_spent = true
-	GridWorld.remove_entity(self)
 	UpdateManager.unregister(self)
-	if active_tween != null and active_tween.is_running():
-		active_tween.finished.connect(queue_free)
+	if not immediately and active_tween != null and active_tween.is_running():
+		if not active_tween.finished.is_connected(queue_free):
+			active_tween.finished.connect(queue_free)
 	else:
 		queue_free()
-	
-## Hurts an entity that walks into the projectile. The projectile is spent afterwards.
-## [param walker] The entity that tried to walk into this projectile.
-func on_walked_into(walker: Entity) -> void:
-	if is_spent:
-		return
-	walker.take_hit(damage)
-	_despawn()

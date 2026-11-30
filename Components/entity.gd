@@ -30,6 +30,7 @@ var takes_turns: bool = true ## Whether UpdateManager should call take_turn() on
 var is_killable: bool = false ## True if the player can attack them, false otherwise
 var is_animating: bool = false ## True if the entity is animating, false otherwise
 var blocks_vision: bool = false ## True if the entity blocks other entities vision when calling [member GridWorld.get_sight_direction()], false otherwise
+var occupies_cell: bool = true ## Whether this entity claims its grid cell, which blocks other entities from entering it.
 var active_tween: Tween ## The entity's active tween
 var direction_vector: Vector2i: ## The [Vector2i] that corresponds to the entity's [member facing]
 	get:
@@ -44,7 +45,8 @@ func _init() -> void:
 ## Gives the entity their grid position.
 func _enter_tree() -> void:
 	grid_position = GridWorld.world_to_cell(global_position)
-	GridWorld.place_entity(self, grid_position)
+	if occupies_cell:
+		GridWorld.place_entity(self, grid_position)
 	if takes_turns:
 		UpdateManager.register(self)
 
@@ -204,23 +206,3 @@ func _is_move_visible(path: Array[Vector2i]) -> bool:
 		if view.has_point(GridWorld.cell_to_world(cell)):
 			return true
 	return false
-
-## Called when another entity tries to walk into this one and is blocked.
-## Subclasses override this to react, for example by hurting the walker.
-## [param _walker] The entity that tried to walk into this one.
-func on_walked_into(_walker: Entity) -> void:
-	pass
-
-## Tells whatever is just past the end of a slide that it was slid into.
-## Only counts if the slide was still going, meaning the last cell is ice.
-## [param path] The cells the entity is sliding through, in order.
-## [param direction] The direction of the slide.
-func notify_slide_collision(path: Array[Vector2i], direction: Vector2i) -> void:
-	if path.is_empty():
-		return
-	var last_cell: Vector2i = path.back()
-	if not GridWorld.is_ice(last_cell):
-		return
-	var blocker: Entity = GridWorld.get_entity_at(last_cell + direction)
-	if blocker != null:
-		blocker.on_walked_into(self)

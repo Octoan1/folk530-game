@@ -32,11 +32,6 @@ func take_turn() -> void:
 
 ## Slides one step (or along ice) in the facing direction, if the path is open.
 func try_move() -> void:
-	var blocker: Entity = GridWorld.get_entity_at(grid_position + direction_vector)
-	if blocker != null:
-		blocker.on_walked_into(self)
-		return
-
 	var path: Array[Vector2i] = get_slide_path(grid_position, direction_vector)
 	if path.is_empty():
 		return
@@ -45,7 +40,6 @@ func try_move() -> void:
 		slide_along(path, SPEED)
 	else:
 		position = GridWorld.cell_to_world(grid_position)
-	notify_slide_collision(path, direction_vector)
 
 ## Flips the sprite to match the facing direction.
 func update_animation() -> void:
