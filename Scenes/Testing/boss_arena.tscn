@@ -5,9 +5,9 @@
 [ext_resource type="TileSet" uid="uid://csl2mysee65vv" path="res://Data/TileSets/entity_set.tres" id="3_j4d6u"]
 [ext_resource type="PackedScene" uid="uid://5gh85ip65588" path="res://Entities/Boss/boss.tscn" id="4_etqm1"]
 [ext_resource type="PackedScene" uid="uid://vv40gfq7vlvh" path="res://Entities/Player/player.tscn" id="5_tp2yp"]
+[ext_resource type="PackedScene" uid="uid://dqfm2y4mt6bvk" path="res://Entities/Boss/Tongue/tongue.tscn" id="5_wbd11"]
+[ext_resource type="PackedScene" uid="uid://dexrbkkkyxvhe" path="res://Entities/Skeleton/Attack/TileAttack.tscn" id="6_nufay"]
 [ext_resource type="Resource" uid="uid://368y0ud5mhw8" path="res://Data/Attack Patterns/front_3.tres" id="6_wbd11"]
-[ext_resource type="PackedScene" uid="uid://dwbt5d7kjdo2q" path="res://Entities/TelegraphDummy/telegraph_dummy.tscn" id="7_tp2yp"]
-[ext_resource type="PackedScene" uid="uid://dexrbkkkyxvhe" path="res://Entities/Skeleton/Attack/TileAttack.tscn" id="8_wbd11"]
 
 [node name="BossArena" type="Node2D" unique_id=478106636 node_paths=PackedStringArray("map", "wall_map", "player")]
 script = ExtResource("1_u4bqh")
@@ -28,12 +28,13 @@ tile_set = ExtResource("2_5rbgk")
 tile_set = ExtResource("3_j4d6u")
 
 [node name="Boss" parent="." unique_id=1659660570 instance=ExtResource("4_etqm1")]
-position = Vector2(0, -73)
+position = Vector2(-43, -45)
+tongue_scene = ExtResource("5_wbd11")
+force_attack = true
+debug_attack = 2
+rng_seed = 123
+health = 1
+attack_scene = ExtResource("6_nufay")
 
 [node name="Player" parent="." unique_id=605168488 instance=ExtResource("5_tp2yp")]
 attack_pattern = ExtResource("6_wbd11")
-
-[node name="TelegraphDummy" parent="." unique_id=343314078 instance=ExtResource("7_tp2yp")]
-position = Vector2(-59, -3)
-attack_scene = ExtResource("8_wbd11")
-facing = 2

@@ -1,10 +1,225 @@
 class_name Boss
 extends Enemy
 
-## Stub for now: the boss stands still. The attacks arrive in later phases.
-func take_turn() -> void:
-	pass
+enum AttackType { JUMP, BELCH, TONGUE }
+enum State { IDLE, ATTACKING, RECOVERING }
 
-func _draw() -> void:
-	var pixels: Vector2 = Vector2(size) * Vector2(GridWorld.get_tile_size())
-	draw_rect(Rect2(-pixels / 2.0, pixels), Color(1, 0, 0, 0.3))
+const MAX_TONGUE_LENGTH: int = 64 ## Safety cap so a map with no walls can't loop forever.
+
+@export var recovery_turns: int = 2 ## Turns the boss does nothing after an attack, giving the player a window to hit it.
+@export var tongue_scene: PackedScene ## The Tongue scene to spawn when the tongue attack fires.
+
+@export_group("Debug")
+@export var force_attack: bool = false ## When true, the boss only ever uses debug_attack.
+@export var debug_attack: AttackType = AttackType.JUMP ## The attack used while force_attack is on.
+@export var rng_seed: int = 0 ## When not 0, the boss's randomness is reproducible.
+
+var tongue_telegraph: Telegraph ## The warning shown for the pending tongue, or null.
+var tongue_direction: Vector2i = Vector2i.ZERO ## The direction of the pending tongue.
+var tongue_length: int = 0 ## How many cells long the pending tongue is.
+var tongue_node: Tongue ## The visual currently playing, or null.
+
+var state: State = State.IDLE ## What the boss is currently doing.
+var current_attack: AttackType = AttackType.JUMP ## The attack in progress, or the last one used.
+var has_used_attack: bool = false ## False until the first attack starts. Stops the no-repeat rule from using a stale value.
+var recovery_left: int = 0 ## Turns of recovery remaining.
+var attack_turns_left: int = 0 ## Placeholder timer for the stub attacks. Real attacks replace this.
+var bag: Array[AttackType] = [] ## Attacks still to be dealt before the next reshuffle.
+var rng: RandomNumberGenerator = RandomNumberGenerator.new() ## The boss's own random source.
+
+## Makes sure the boss still takes turns, and turns off the missing-pattern warning.
+func _init() -> void:
+	super()
+	warns_without_pattern = false
+
+## Seeds the random generator.
+func _ready() -> void:
+	super()
+	if rng_seed != 0:
+		rng.seed = rng_seed
+	else:
+		rng.randomize()
+
+## Runs one turn of whichever state the boss is in.
+func take_turn() -> void:
+	match state:
+		State.IDLE:
+			_start_attack(_pick_next_attack())
+		State.ATTACKING:
+			if _advance_attack():
+				state = State.RECOVERING
+				recovery_left = recovery_turns
+				print("Boss finished %s, recovering for %d turns" % [AttackType.keys()[current_attack], recovery_left])
+		State.RECOVERING:
+			recovery_left -= 1
+			if recovery_left <= 0:
+				state = State.IDLE
+
+## Chooses the next attack from the shuffle bag, or the debug attack when forced.
+## [return] The attack to perform.
+func _pick_next_attack() -> AttackType:
+	if force_attack:
+		return debug_attack
+	if bag.is_empty():
+		_refill_bag()
+	return bag.pop_back()
+
+## Fills the bag with every attack in random order.
+## If the first card to be dealt would repeat the last attack, it swaps with another card.
+func _refill_bag() -> void:
+	bag.clear()
+	for type_index: int in AttackType.values():
+		bag.append(type_index as AttackType)
+	# Fisher-Yates shuffle using our own seeded rng
+	for i: int in range(bag.size() - 1, 0, -1):
+		var j: int = rng.randi_range(0, i)
+		var swap: AttackType = bag[i]
+		bag[i] = bag[j]
+		bag[j] = swap
+	# pop_back deals the last card, so that is the one to check
+	if has_used_attack and bag.back() == current_attack:
+		var other: int = rng.randi_range(0, bag.size() - 2)
+		var swap_card: AttackType = bag[other]
+		bag[other] = bag.back()
+		bag[bag.size() - 1] = swap_card
+
+## Begins the given attack and moves the boss into the attacking state.
+## Phases 4, 7 and 8 replace each stub branch with the real attack.
+## [param type] The attack to begin.
+func _start_attack(type: AttackType) -> void:
+	current_attack = type
+	has_used_attack = true
+	state = State.ATTACKING
+	match type:
+		AttackType.JUMP:
+			attack_turns_left = 2
+		AttackType.BELCH:
+			attack_turns_left = 2
+		AttackType.TONGUE:
+			_start_tongue()
+	print("Boss starts %s" % AttackType.keys()[type])
+
+## Advances the current attack by one turn.
+## [return] True when the attack has finished and the boss should recover.
+func _advance_attack() -> bool:
+	attack_turns_left -= 1
+	if attack_turns_left > 0:
+		return false
+	if current_attack == AttackType.TONGUE:
+		_fire_tongue()
+	return true
+
+## Cancels anything in progress, then removes the boss.
+func die() -> void:
+	state = State.IDLE
+	if tongue_telegraph != null:
+		tongue_telegraph.clear()
+		tongue_telegraph = null
+	if is_instance_valid(tongue_node):
+		tongue_node.queue_free()
+	super()
+
+## Picks a direction and length, then shows the warning. The tongue lands next turn.
+## If the boss can't aim anywhere, nothing is shown and the attack does nothing.
+func _start_tongue() -> void:
+	attack_turns_left = 1
+	tongue_telegraph = null
+	tongue_direction = _pick_tongue_direction()
+	if tongue_direction == Vector2i.ZERO:
+		return
+	tongue_length = _get_tongue_length(tongue_direction)
+	var cells: Array[Vector2i] = _get_tongue_cells(tongue_direction, tongue_length)
+	tongue_telegraph = show_telegraph(cells, null, COLORS.RED)
+
+## Hits everything under the tongue, clears the warning and plays the visual.
+func _fire_tongue() -> void:
+	if tongue_telegraph == null:
+		return
+	var cells: Array[Vector2i] = tongue_telegraph.cells.duplicate()
+	tongue_telegraph.clear()
+	tongue_telegraph = null
+
+	for entity: Entity in GridWorld.get_entities_in(cells):
+		if entity is Player or entity is Enemy:
+			if entity != self:
+				entity.take_hit(damage)
+
+	_play_tongue_visual(tongue_direction, tongue_length)
+
+## Spawns the Tongue node and keeps input locked until it finishes.
+## [param direction] The direction the tongue points.
+## [param length] How many cells long it is.
+func _play_tongue_visual(direction: Vector2i, length: int) -> void:
+	assert(tongue_scene != null, "%s has no tongue_scene assigned" % name)
+	var starts: Array[Vector2i] = _get_lane_starts(direction)
+	var start_world: Vector2 = Vector2.ZERO
+	for cell: Vector2i in starts:
+		start_world += GridWorld.cell_to_world(cell)
+	start_world /= float(starts.size())
+
+	tongue_node = tongue_scene.instantiate() as Tongue
+	get_parent().add_child(tongue_node)
+	tongue_node.finished.connect(_on_tongue_finished)
+	_set_animating(true)
+	tongue_node.play(start_world, direction, length, float(GridWorld.get_tile_size().x))
+
+## Lets input and turns continue once the tongue has pulled back.
+func _on_tongue_finished() -> void:
+	_set_animating(false)
+
+## Chooses the axis along which the player is farthest from the boss, falling back to the other axis.
+## [return] The tongue direction, or Vector2i.ZERO if no direction has room.
+func _pick_tongue_direction() -> Vector2i:
+	var player_cell: Vector2i = Vector2i.ZERO
+	if is_instance_valid(GridWorld.player):
+		player_cell = GridWorld.player.grid_position
+	var low: Vector2i = grid_position
+	var high: Vector2i = grid_position + size - Vector2i.ONE
+	var dx: int = player_cell.x - clampi(player_cell.x, low.x, high.x)
+	var dy: int = player_cell.y - clampi(player_cell.y, low.y, high.y)
+
+	var horizontal: Vector2i = Vector2i(signi(dx) if dx != 0 else 1, 0)
+	var vertical: Vector2i = Vector2i(0, signi(dy) if dy != 0 else 1)
+	var preferred: Vector2i = horizontal if absi(dx) >= absi(dy) and dx != 0 else vertical
+	var other: Vector2i = vertical if preferred == horizontal else horizontal
+
+	for candidate: Vector2i in [preferred, other, -preferred, -other]:
+		if _get_tongue_length(candidate) > 0:
+			return candidate
+	return Vector2i.ZERO
+
+## Returns the first tongue cell in each lane, which is the cell just past each footprint edge.
+## [param direction] The direction the tongue points.
+## [return] One cell per lane.
+func _get_lane_starts(direction: Vector2i) -> Array[Vector2i]:
+	var footprint: Array[Vector2i] = get_footprint()
+	var starts: Array[Vector2i] = []
+	for cell: Vector2i in footprint:
+		if not footprint.has(cell + direction):
+			starts.append(cell + direction)
+	return starts
+
+## Counts how far the tongue can reach before any lane hits a wall.
+## [param direction] The direction the tongue points.
+## [return] The length in cells, which is the shortest lane.
+func _get_tongue_length(direction: Vector2i) -> int:
+	var shortest: int = MAX_TONGUE_LENGTH
+	for start: Vector2i in _get_lane_starts(direction):
+		var count: int = 0
+		var cell: Vector2i = start
+		while count < MAX_TONGUE_LENGTH and GridWorld.is_walkable(cell):
+			count += 1
+			cell += direction
+		shortest = mini(shortest, count)
+	return shortest
+
+## Lists every cell the tongue covers.
+## [param direction] The direction the tongue points.
+## [param length] How many cells long it is.
+## [return] All lanes' cells.
+func _get_tongue_cells(direction: Vector2i, length: int) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for start: Vector2i in _get_lane_starts(direction):
+		for i: int in range(length):
+			cells.append(start + direction * i)
+	return cells
