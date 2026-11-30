@@ -27,7 +27,7 @@ func start_telegraph() -> bool:
 	assert(attack_scene != null, "%s has no attack_scene assigned" % name)
 	clear_telegraph()
 	telegraphed_cells = get_attack_cells()
-	attack_markers.append_array(spawn_attack_markers(telegraphed_cells))
+	attack_markers.append_array(spawn_attack_markers(telegraphed_cells, null, Color(0.811, 0.0, 0.0, 1.0)))
 	return is_telegraphing()
 
 ## Hits the player if they are standing on any marked cell, then removes the markers.

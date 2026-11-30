@@ -171,18 +171,34 @@ func get_attack_cells() -> Array[Vector2i]:
 
 ## Spawns one attack marker on each given cell.
 ## [param cells] The cells to mark.
+## [param scene] The marker scene to use. Falls back to attack_scene when null.
+## [param tint] A color multiplied onto each marker, so one scene can be reused in several colors.
+## [param marker_facing] The direction the markers face. Only matters for directional marker art.
 ## [return] The marker nodes that were created, so the caller can free them later.
-func spawn_attack_markers(cells: Array[Vector2i]) -> Array[Attack]:
-	assert(attack_scene != null, "%s has no attack_scene assigned" % name)
-	var attack_markers: Array[Attack]
+func spawn_attack_markers(cells: Array[Vector2i], scene: PackedScene = null, tint: Color = Color.WHITE, marker_facing: Vector2i = Vector2i.ZERO) -> Array[Attack]:
+	var marker_scene: PackedScene = scene if scene != null else attack_scene
+	assert(marker_scene != null, "%s has no attack_scene assigned" % name)
+	var facing_vector: Vector2i = marker_facing if marker_facing != Vector2i.ZERO else direction_vector
+	var spawned: Array[Attack] = []
 	for cell: Vector2i in cells:
-		#if not GridWorld.is_walkable(cell):
-			#continue
-		var marker: Attack = attack_scene.instantiate() as Attack
+		var marker: Attack = marker_scene.instantiate() as Attack
 		get_parent().add_child(marker)
-		marker.play_at(cell, direction_vector)
-		attack_markers.append(marker)
-	return attack_markers
+		marker.play_at(cell, facing_vector)
+		marker.modulate = tint
+		spawned.append(marker)
+	return spawned
+
+## Marks the given cells and returns a handle the caller can inspect or clear later.
+## Several telegraphs can be alive at once, each with its own cells and color.
+## [param cells] The cells to warn about.
+## [param scene] The marker scene to use. Falls back to attack_scene when null.
+## [param tint] A color multiplied onto each marker.
+## [return] The new Telegraph.
+func show_telegraph(cells: Array[Vector2i], scene: PackedScene = null, tint: Color = Color.WHITE) -> Telegraph:
+	var telegraph: Telegraph = Telegraph.new()
+	telegraph.cells = cells.duplicate()
+	telegraph.markers = spawn_attack_markers(cells, scene, tint)
+	return telegraph
 
 ## Updates this entity's animating flag and keeps UpdateManager's count in sync.
 ## Only reports when the value actually changes, so it can't double count.
