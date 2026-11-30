@@ -11,7 +11,7 @@ func take_turn() -> void:
 	
 	_face_player()
 	
-	try_move()
+	await try_move()
 	if is_queued_for_deletion():
 		return
 	

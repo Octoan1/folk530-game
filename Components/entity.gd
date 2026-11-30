@@ -26,7 +26,7 @@ var anim_player: AnimationPlayer
 		if is_node_ready(): 
 			update_animation()
 
-var health_component: HealthComponent
+var health_component: HealthComponent = HealthComponent.new()
 var grid_position: Vector2i = Vector2i(0, 0) ## The position of the entity in relation to the map
 var takes_turns: bool = true ## Whether UpdateManager should call take_turn() on this entity.The player turns this off, since it acts from input instead.
 var is_killable: bool = false ## True if the player can attack them, false otherwise
@@ -40,12 +40,14 @@ var direction_vector: Vector2i: ## The [Vector2i] that corresponds to the entity
 
 ## Sets up HealthComponent
 func _init() -> void:
-	health_component = HealthComponent.new(health)
-	health_component.died.connect(die)
+	pass
 
 ## Registers this entity with the UpdateManager when it enters the scene tree.
 ## Gives the entity their grid position.
 func _enter_tree() -> void:
+	health_component.set_health(health)
+	if not health_component.died.is_connected(die):
+		health_component.died.connect(die)
 	grid_position = position_to_cell(global_position)
 	if occupies_cell:
 		GridWorld.place_entity(self, grid_position)

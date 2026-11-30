@@ -47,4 +47,4 @@ attack_scene = ExtResource("6_hqjqb")
 facing = 2
 
 [node name="Boss" parent="." unique_id=1659660570 instance=ExtResource("10_c07ng")]
-position = Vector2(192, 108)
+position = Vector2(161, 163)

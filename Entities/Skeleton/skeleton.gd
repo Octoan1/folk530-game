@@ -26,7 +26,7 @@ func take_turn() -> void:
 		resolve_telegraph()
 		return
 
-	try_move()
+	await try_move()
 	if is_queued_for_deletion():
 		return
 
@@ -46,6 +46,7 @@ func try_move() -> void:
 	GridWorld.move_entity(self, path.back())
 	if _is_move_visible(path):
 		slide_along(path, SPEED)
+		await active_tween.finished
 	else:
 		position = cell_to_position(grid_position)
 		
