@@ -71,6 +71,7 @@ func place_entity(entity: Entity, cell: Vector2i) -> void:
 	var covered_cells: Array[Vector2i] = entity.get_footprint_at(cell)
 	for covered: Vector2i in covered_cells:
 		assert(not occupants.has(covered), "%s: cell %s is already occupied!" % [entity.name, covered])
+		assert(wall_map.get_cell_tile_data(covered) == null, "Cell %s is already occupied!" % [covered])
 	for covered: Vector2i in covered_cells:
 		occupants[covered] = entity
 	entity.grid_position = cell

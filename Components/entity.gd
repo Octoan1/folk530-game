@@ -16,6 +16,7 @@ var anim_player: AnimationPlayer
 @export var size: Vector2i = Vector2i.ONE ## How many cells wide and tall the entity is. grid_position is its top-left cell.
 @export var attack_pattern: AttackPattern = preload("res://Data/Attack Patterns/front_1.tres") ## The attack pattern this enemy uses. Pick one from the list, or drag a pattern file in.
 @export var damage: int = 1 ## How much damage the enemy does
+@export var health: int = 3 ## How much health the entity starts with. Default 3
 @export var priority: int = 0 ## Lower numbers act first when UpdateManager runs a turn.
 @export var attack_scene: PackedScene ## The entity's attack sprite
 @export var facing: Direction = Direction.RIGHT: ## The direction that the player is facing
@@ -39,7 +40,7 @@ var direction_vector: Vector2i: ## The [Vector2i] that corresponds to the entity
 
 ## Sets up HealthComponent
 func _init() -> void:
-	health_component = HealthComponent.new()
+	health_component = HealthComponent.new(health)
 	health_component.died.connect(die)
 
 ## Registers this entity with the UpdateManager when it enters the scene tree.

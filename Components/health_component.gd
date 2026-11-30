@@ -11,8 +11,11 @@ var is_dead: bool = false
 ## Creates a component at full health.
 ## [param starting_health] The maximum (and starting) health.
 func _init(starting_health: float = 3.0) -> void:
-	max_health = starting_health
-	health = starting_health
+	set_health(starting_health)
+
+func set_health(health_val: float = 3.0) -> void:
+	max_health = health_val
+	health = health_val
 
 ## Subtracts health and emits died the first time it reaches zero.
 ## Does nothing once the component is already dead.
