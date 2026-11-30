@@ -100,6 +100,7 @@ func try_move(direction: Vector2i) -> void:
 	
 	GridWorld.move_entity(self, path.back())
 	slide_along(path, SPEED)
+	notify_slide_collision(path, direction)
 	UpdateManager.run_turn()
 	
 	if path.size() > 2:
@@ -152,14 +153,12 @@ func try_shoot() -> void:
 	if target != null:
 		if target.is_killable:
 			target.take_hit(damage)
-		UpdateManager.run_turn()
 	else:
-		UpdateManager.run_turn()
 		var projectile: Projectile = PROJECTILE_SCENE.instantiate() as Projectile
 		projectile.position = GridWorld.cell_to_world(cell)
 		projectile.facing = facing
 		get_parent().add_child(projectile)
-
+	UpdateManager.run_turn()
 
 func try_interact() -> void:
 	var ent: Entity = GridWorld.get_entity_at(grid_position + direction_vector)

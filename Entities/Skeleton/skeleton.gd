@@ -45,6 +45,7 @@ func try_move() -> void:
 		slide_along(path, SPEED)
 	else:
 		position = GridWorld.cell_to_world(grid_position)
+	notify_slide_collision(path, direction_vector)
 
 ## Flips the sprite to match the facing direction.
 func update_animation() -> void:

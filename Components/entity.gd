@@ -210,3 +210,17 @@ func _is_move_visible(path: Array[Vector2i]) -> bool:
 ## [param _walker] The entity that tried to walk into this one.
 func on_walked_into(_walker: Entity) -> void:
 	pass
+
+## Tells whatever is just past the end of a slide that it was slid into.
+## Only counts if the slide was still going, meaning the last cell is ice.
+## [param path] The cells the entity is sliding through, in order.
+## [param direction] The direction of the slide.
+func notify_slide_collision(path: Array[Vector2i], direction: Vector2i) -> void:
+	if path.is_empty():
+		return
+	var last_cell: Vector2i = path.back()
+	if not GridWorld.is_ice(last_cell):
+		return
+	var blocker: Entity = GridWorld.get_entity_at(last_cell + direction)
+	if blocker != null:
+		blocker.on_walked_into(self)

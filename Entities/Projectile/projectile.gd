@@ -9,6 +9,8 @@ extends Entity
 ## True once the projectile has hit something and is waiting to disappear.
 var is_spent: bool = false
 
+var just_spawned: bool = true
+
 ## Sets the projectile to act from the turn list, before the enemies do.
 func _init() -> void:
 	super()
@@ -26,6 +28,9 @@ func update_animation() -> void:
 
 ## Moves the projectile forward, stopping at the first thing in its way.
 func take_turn() -> void:
+	if just_spawned:
+		just_spawned = false
+		return
 	if is_spent:
 		return
 
