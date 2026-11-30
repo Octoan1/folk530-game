@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cv6atdrcehpp" path="res://Entities/Rocks/Breakable Rock/breakable_rock.gd" id="1_e847i"]
 [ext_resource type="Texture2D" uid="uid://cpsj16m3jbqx7" path="res://Assets/Terrain/tileset.png" id="2_e847i"]
+[ext_resource type="PackedScene" uid="uid://ch7qqyi7n5htd" path="res://Components/Hurtbox/Hurtbox.tscn" id="3_iike6"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_aarvk"]
 atlas = ExtResource("2_e847i")
@@ -12,3 +13,5 @@ script = ExtResource("1_e847i")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1596359149]
 texture = SubResource("AtlasTexture_aarvk")
+
+[node name="Hurtbox" parent="." unique_id=1536462536 instance=ExtResource("3_iike6")]
