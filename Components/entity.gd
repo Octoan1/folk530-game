@@ -13,6 +13,7 @@ const DIRECTION_VECTORS: Dictionary[Direction, Vector2i] = {
 
 var anim_player: AnimationPlayer
 
+@export var size: Vector2i = Vector2i.ONE ## How many cells wide and tall the entity is. grid_position is its top-left cell.
 @export var attack_pattern: AttackPattern = preload("res://Data/Attack Patterns/front_1.tres") ## The attack pattern this enemy uses. Pick one from the list, or drag a pattern file in.
 @export var damage: int = 1 ## How much damage the enemy does
 @export var priority: int = 0 ## Lower numbers act first when UpdateManager runs a turn.
@@ -44,14 +45,14 @@ func _init() -> void:
 ## Registers this entity with the UpdateManager when it enters the scene tree.
 ## Gives the entity their grid position.
 func _enter_tree() -> void:
-	grid_position = GridWorld.world_to_cell(global_position)
+	grid_position = position_to_cell(global_position)
 	if occupies_cell:
 		GridWorld.place_entity(self, grid_position)
 	if takes_turns:
 		UpdateManager.register(self)
 
 func _ready() -> void:
-	position = GridWorld.cell_to_world(grid_position)
+	position = cell_to_position(grid_position)
 
 ## Unregisters this entity from the UpdateManager when it leaves the scene tree.
 func _exit_tree() -> void:
@@ -76,7 +77,7 @@ func slide_along(path: Array[Vector2i], step_duration: float) -> void:
 	_set_animating(true)
 	active_tween.set_trans(Tween.TRANS_LINEAR)
 	for cell: Vector2i in path:
-		var target: Vector2 = GridWorld.cell_to_world(cell)
+		var target: Vector2 = cell_to_position(cell)
 		active_tween.tween_property(self, "position", target, step_duration)
 	if not active_tween.finished.is_connected(_on_tween_end):
 		active_tween.finished.connect(_on_tween_end)
@@ -203,6 +204,38 @@ func play_take_damage() -> void:
 func _is_move_visible(path: Array[Vector2i]) -> bool:
 	var view: Rect2 = get_canvas_transform().affine_inverse() * get_viewport_rect()
 	for cell: Vector2i in path:
-		if view.has_point(GridWorld.cell_to_world(cell)):
+		if view.has_point(cell_to_position(cell)):
 			return true
 	return false
+
+## Returns every cell this entity covers right now.
+## [return] The covered cells, row by row.
+func get_footprint() -> Array[Vector2i]:
+	return get_footprint_at(grid_position)
+
+## Returns every cell this entity would cover with its top-left at the given cell.
+## [param cell] The top-left cell.
+## [return] The covered cells, row by row.
+func get_footprint_at(cell: Vector2i) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for y: int in range(size.y):
+		for x: int in range(size.x):
+			cells.append(cell + Vector2i(x, y))
+	return cells
+
+## Returns the offset from the top-left cell's center to the center of the whole footprint.
+## [return] The offset in pixels. Zero for a 1x1 entity.
+func _get_footprint_offset() -> Vector2:
+	return Vector2(size - Vector2i.ONE) * Vector2(GridWorld.get_tile_size()) / 2.0
+
+## Converts a top-left cell into the world position this entity's node should have.
+## [param cell] The top-left cell of the footprint.
+## [return] The world position of the footprint's center.
+func cell_to_position(cell: Vector2i) -> Vector2:
+	return GridWorld.cell_to_world(cell) + _get_footprint_offset()
+
+## Converts the node's world position into the top-left cell of its footprint.
+## [param world_position] The position of the entity's node.
+## [return] The top-left cell.
+func position_to_cell(world_position: Vector2) -> Vector2i:
+	return GridWorld.world_to_cell(world_position - _get_footprint_offset())

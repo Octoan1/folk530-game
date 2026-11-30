@@ -64,20 +64,23 @@ func move_entity(entity: Entity, new_cell: Vector2i) -> void:
 	remove_entity(entity)
 	place_entity(entity, new_cell)
 
-## Claims a cell for an entity and updates the entity's grid_position to match.
+## Claims every cell of an entity's footprint and updates its grid_position to match.
 ## [param entity] The entity to place.
-## [param cell] The cell to claim.
+## [param cell] The top-left cell to claim.
 func place_entity(entity: Entity, cell: Vector2i) -> void:
-	assert(not occupants.has(cell), "Cell %s is already occupied!" % cell)
-	occupants[cell] = entity
+	var covered_cells: Array[Vector2i] = entity.get_footprint_at(cell)
+	for covered: Vector2i in covered_cells:
+		assert(not occupants.has(covered), "%s: cell %s is already occupied!" % [entity.name, covered])
+	for covered: Vector2i in covered_cells:
+		occupants[covered] = entity
 	entity.grid_position = cell
 
-## Releases the cell the entity holds, if it actually holds one.
+## Releases every cell the entity holds, if it actually holds them.
 ## [param entity] The entity to remove.
 func remove_entity(entity: Entity) -> void:
-	var cell: Vector2i = entity.grid_position
-	if occupants.get(cell, null) == entity:
-		occupants.erase(cell)
+	for covered: Vector2i in entity.get_footprint():
+		if occupants.get(covered, null) == entity:
+			occupants.erase(covered)
 
 ## Returns whether the ground at the given cell is slippery.
 ## [param cell] The grid coordinate to test.
@@ -126,3 +129,34 @@ func get_sight_direction(from: Vector2i, to: Vector2i, max_range: int) -> Vector
 		if wall_map.get_cell_tile_data(target) != null or (ent != null and ent.blocks_vision):
 			return Vector2i.ZERO
 	return direction
+
+## Returns the size of one tile in pixels.
+## [return] The tile size of the ground layer.
+func get_tile_size() -> Vector2i:
+	assert(map != null, "map is null! Make sure it is added to the levels export!")
+	return map.tile_set.tile_size
+
+## Returns whether an entity's whole footprint could sit with its top-left at the given cell.
+## Cells the entity already holds count as free.
+## [param entity] The entity to test.
+## [param cell] The top-left cell to test.
+## [return] True if every covered cell is walkable and not held by someone else.
+func can_fit(entity: Entity, cell: Vector2i) -> bool:
+	for covered: Vector2i in entity.get_footprint_at(cell):
+		if not is_walkable(covered):
+			return false
+		var occupant: Entity = get_entity_at(covered)
+		if occupant != null and occupant != entity:
+			return false
+	return true
+
+## Returns each entity standing on any of the given cells, once each.
+## [param cells] The cells to look at.
+## [return] The unique entities found, in the order they were first seen.
+func get_entities_in(cells: Array[Vector2i]) -> Array[Entity]:
+	var found: Array[Entity] = []
+	for cell: Vector2i in cells:
+		var entity: Entity = get_entity_at(cell)
+		if entity != null and not found.has(entity):
+			found.append(entity)
+	return found

@@ -39,7 +39,7 @@ func try_move() -> void:
 	if _is_move_visible(path):
 		slide_along(path, SPEED)
 	else:
-		position = GridWorld.cell_to_world(grid_position)
+		position = cell_to_position(grid_position)
 
 ## Flips the sprite to match the facing direction.
 func update_animation() -> void:

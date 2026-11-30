@@ -129,10 +129,9 @@ func try_attack() -> void:
 	_set_animating(true)
 	AudioManager.play_sfx(PLAYER_ATTACK,randf_range(.8,1.0), .2)
 	var attack_cells: Array[Vector2i] = get_attack_cells()
-	for attack_cell: Vector2i in attack_cells:
-		var entity_status: Entity = GridWorld.get_entity_at(attack_cell)
-		if entity_status != null and entity_status.is_killable:
-			entity_status.take_hit()
+	for target: Entity in GridWorld.get_entities_in(attack_cells):
+		if target.is_killable:
+			target.take_hit(damage)
 	await play_attack_animation(attack_cells)
 	UpdateManager.run_turn()
 
