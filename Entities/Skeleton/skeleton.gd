@@ -50,9 +50,9 @@ func try_move() -> void:
 		position = GridWorld.cell_to_world(grid_position)
 		
 	if path.size() > 2:
-		#sprite.play("Slide")
+		sprite.play("Slide")
 		#await active_tween.finished
-		#update_animation()
+		update_animation()
 		pass
 	else:
 		if facing == Direction.DOWN:
