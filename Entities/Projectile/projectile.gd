@@ -72,3 +72,11 @@ func _despawn() -> void:
 		active_tween.finished.connect(queue_free)
 	else:
 		queue_free()
+	
+## Hurts an entity that walks into the projectile. The projectile is spent afterwards.
+## [param walker] The entity that tried to walk into this projectile.
+func on_walked_into(walker: Entity) -> void:
+	if is_spent:
+		return
+	walker.take_hit(damage)
+	_despawn()

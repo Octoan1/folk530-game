@@ -103,8 +103,8 @@ func get_opposite_direction(dir: Direction) -> Direction:
 	return Direction.LEFT
 
 ## How the entity reacts to taking a hit
-func take_hit(_amount: int = 1) -> void:
-	health_component.damage_health(_amount)
+func take_hit(amount: int = 1) -> void:
+	health_component.damage_health(amount)
 	play_take_damage()
 
 ## Removes the entity from the scene
@@ -204,3 +204,9 @@ func _is_move_visible(path: Array[Vector2i]) -> bool:
 		if view.has_point(GridWorld.cell_to_world(cell)):
 			return true
 	return false
+
+## Called when another entity tries to walk into this one and is blocked.
+## Subclasses override this to react, for example by hurting the walker.
+## [param _walker] The entity that tried to walk into this one.
+func on_walked_into(_walker: Entity) -> void:
+	pass

@@ -87,6 +87,7 @@ func try_move(direction: Vector2i) -> void:
 	var blocker: Entity = GridWorld.get_entity_at(target_cell)
 	if blocker != null:
 		if not blocker.on_bumped(direction):
+			blocker.on_walked_into(self)
 			return
 
 	var path: Array[Vector2i] = get_slide_path(grid_position, direction)
@@ -151,13 +152,13 @@ func try_shoot() -> void:
 	if target != null:
 		if target.is_killable:
 			target.take_hit(damage)
+		UpdateManager.run_turn()
 	else:
+		UpdateManager.run_turn()
 		var projectile: Projectile = PROJECTILE_SCENE.instantiate() as Projectile
 		projectile.position = GridWorld.cell_to_world(cell)
 		projectile.facing = facing
 		get_parent().add_child(projectile)
-
-	UpdateManager.run_turn()
 
 
 func try_interact() -> void:
@@ -200,13 +201,13 @@ func _get_direction(event: InputEvent) -> Vector2i:
 	return Vector2i.ZERO
 
 
-func take_hit(_amount: int = 1) -> void:
+func take_hit(amount: int = 1) -> void:
 	if self.health_component.health == 1:
 			AudioManager.play_sfx(PLAYER_DEATH, randf_range(.9,1.0), .05)
 	else:
 		AudioManager.play_sfx(PLAYER_DAMAGED, randf_range(.9,1.0), .05)
 	
-	super()
+	super(amount)
 
 ## Restarts the level from the start or previous checkpoint
 func die() -> void:
