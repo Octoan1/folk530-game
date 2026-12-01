@@ -13,7 +13,7 @@
 [sub_resource type="Resource" id="Resource_15afx"]
 script = ExtResource("9_4m454")
 speaker = "Ronny"
-lines = PackedStringArray("That was one nasty ship wreck. At least you made it out okay", "Frogbrodd went this way with Sigrunn. Follow him before his army stops you.", "There shouldn\'t be too many enemies ahead but watch your footing on the ice.")
+lines = PackedStringArray("Frogbrodd went this way with Sigrunn. Follow him before his army stops you.", "There shouldn\'t be too many enemies ahead but watch your footing on the ice.", "Make haste, Sigrun can\'t wait forever.")
 metadata/_custom_type_script = "uid://b0xvcvwjdvcd2"
 
 [node name="Level 1" type="Node2D" unique_id=2115038143 node_paths=PackedStringArray("map", "wall_map", "player")]

@@ -9,6 +9,7 @@
 [ext_resource type="FontFile" uid="uid://bk05fq260avks" path="res://UI/Fonts/UndeadPixelLight8/Undead Pixel 8.ttf" id="8_f5bqe"]
 [ext_resource type="PackedScene" uid="uid://c5rvjj5xhh2ch" path="res://Entities/Raven/raven.tscn" id="8_fsic1"]
 [ext_resource type="Resource" uid="uid://368y0ud5mhw8" path="res://Data/Attack Patterns/front_3.tres" id="8_rlump"]
+[ext_resource type="PackedScene" uid="uid://djdfvgydl2lus" path="res://Entities/Sigrun/Sigrun.tscn" id="11_vhgrh"]
 [ext_resource type="Script" uid="uid://b0xvcvwjdvcd2" path="res://Components/dialog_data.gd" id="12_0btjc"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_61hl2"]
@@ -31,6 +32,12 @@ metadata/_custom_type_script = "uid://b0xvcvwjdvcd2"
 [sub_resource type="Resource" id="Resource_ip0q4"]
 script = ExtResource("12_0btjc")
 lines = PackedStringArray("There are some unique tiles ahead. Goo, fire, and hearts.", "Fire damages you when you walk on it. But picking up a heart heals you.", "The goo freezes you for one turn. Be careful not to get stuck.", "One more thing, press z to fire arrows. ", "Everytime you fire an arrow or swing your sword, you\'ll have to move before firing again.")
+metadata/_custom_type_script = "uid://b0xvcvwjdvcd2"
+
+[sub_resource type="Resource" id="Resource_apmo0"]
+script = ExtResource("12_0btjc")
+speaker = "Sigrunn"
+lines = PackedStringArray("Wow, you\'re really strong. Maybe you could help me.", "At the end of today I will be taken away by Frogbrodd. I am to be married to him.", "If you can track him down and subdue him in combat, I\'ll be set free.")
 metadata/_custom_type_script = "uid://b0xvcvwjdvcd2"
 
 [node name="TestMap" type="Node2D" unique_id=1270691615 node_paths=PackedStringArray("map", "wall_map", "player")]
@@ -208,3 +215,7 @@ facing = 2
 [node name="Raven3" parent="." unique_id=1411786764 instance=ExtResource("8_fsic1")]
 position = Vector2(307, 35)
 dialog = SubResource("Resource_ip0q4")
+
+[node name="Sigrun" parent="." unique_id=397708135 instance=ExtResource("11_vhgrh")]
+position = Vector2(1588, 86)
+dialog = SubResource("Resource_apmo0")
