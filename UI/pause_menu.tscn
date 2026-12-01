@@ -89,8 +89,7 @@ step = 5.0
 
 [node name="RespawnButton" type="Button" parent="PauseContainer/PauseContainer2" unique_id=484531991]
 layout_mode = 2
-focus_neighbor_bottom = NodePath("../MusicSlider")
-focus_next = NodePath("../MusicSlider")
+focus_next = NodePath("../ResumeButton")
 theme = ExtResource("1_ltd3m")
 theme_override_font_sizes/font_size = 12
 text = "Respawn"
@@ -98,5 +97,5 @@ text = "Respawn"
 [connection signal="pressed" from="PauseContainer/PauseContainer2/ResumeButton" to="." method="_on_resume_button_pressed"]
 [connection signal="value_changed" from="PauseContainer/PauseContainer2/MusicSlider" to="." method="_on_music_slider_value_changed"]
 [connection signal="value_changed" from="PauseContainer/PauseContainer2/SFXSlider" to="." method="_on_sfx_slider_value_changed"]
-[connection signal="pressed" from="PauseContainer/PauseContainer2/RespawnButton" to="." method="_on_resume_button_pressed"]
 [connection signal="pressed" from="PauseContainer/PauseContainer2/RespawnButton" to="." method="_on_respawn_button_pressed"]
+[connection signal="pressed" from="PauseContainer/PauseContainer2/RespawnButton" to="." method="_on_resume_button_pressed"]

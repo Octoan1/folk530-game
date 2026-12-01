@@ -75,8 +75,15 @@ func play_attack_animation(cells: Array[Vector2i]) -> void:
 	for att: Attack in attacks:
 		att.end_attack()
 
-func _play_attack_sprite() -> void:
-	sprite.play("Shoot")
+func _play_shoot_sprite() -> void:
+	if facing == Direction.DOWN:
+		sprite.play("ShootDown")
+	elif facing == Direction.UP:
+		sprite.play("ShootUp")
+	elif facing == Direction.LEFT:
+		sprite.play("ShootLeft")
+	elif facing == Direction.RIGHT:
+		sprite.play("ShootRight")
 
 ## Moves the player one step, sliding further if the path includes ice.
 ## If the step is blocked, nothing happens and no turn is spent.
@@ -108,14 +115,14 @@ func try_move(direction: Vector2i) -> void:
 	else:
 		if facing == Direction.DOWN:
 			sprite.play("StepDownLeft" if step_left else "StepDownRight")
-			step_left = not step_left
 		elif facing == Direction.UP:
 			sprite.play("StepUpLeft" if step_left else "StepUpRight")
-			step_left = not step_left
 		elif facing == Direction.LEFT:
-			sprite.play("StepLeft")
+			sprite.play("StepLeft1" if step_left else "StepLeft2")
 		elif facing == Direction.RIGHT:
-			sprite.play("StepRight")
+			sprite.play("StepRight1" if step_left else "StepRight2")
+		step_left = not step_left
+
 	
 	if GridWorld.is_goal(path.back()):
 		if active_tween.is_running():
@@ -145,7 +152,7 @@ func try_shoot() -> void:
 		return
 
 	_set_animating(true)
-	_play_attack_sprite()
+	_play_shoot_sprite()
 
 	var target: Entity = GridWorld.get_entity_at(cell)
 	if target != null:
