@@ -8,12 +8,13 @@ const MAX_TONGUE_LENGTH: int = 64 ## Safety cap so a map with no walls can't loo
 const BELCH_WAVES: int = 3 ## How many waves one belch shoots.
 const JUMP_SPOT_GROUP: StringName = &"boss_jump_spot" ## The group the Marker2D landing spots belong to.
 
-@onready var body_sprite: Sprite2D = $Sprite2D
+signal defeated ## Emitted once when the boss dies.
 
 @export var recovery_turns: int = 2 ## Turns the boss does nothing after an attack, giving the player a window to hit it.
 @export var tongue_scene: PackedScene ## The Tongue scene to spawn when the tongue attack fires.
 
 @export_group("Debug")
+@export var debug_log: bool = false ## Prints what the boss is doing, for testing.
 @export var force_attack: bool = false ## When true, the boss only ever uses debug_attack.
 @export var debug_attack: AttackType = AttackType.JUMP ## The attack used while force_attack is on.
 @export var rng_seed: int = 0 ## When not 0, the boss's randomness is reproducible.
@@ -50,7 +51,6 @@ var active_telegraphs: Array[Telegraph] = [] ## Every warning with arcs still on
 var active_lobs: Array[Lob] = [] ## The arcs currently in the air.
 var lobs_in_flight: int = 0 ## How many arcs have not landed yet.
 
-var sprite_rest_y: float = 0.0 ## Where the sprite sits when it is on the ground.
 var jump_target: Vector2i = Vector2i.ZERO ## Top-left cell of the planned landing. Equal to grid_position means no jump.
 var jump_telegraph: Telegraph ## The warning shown on the landing tiles.
 var shockwaves: Array[Shockwave] = [] ## Shockwaves currently spreading.
@@ -70,12 +70,12 @@ func _init() -> void:
 
 ## Seeds the random generator.
 func _ready() -> void:
+	anim_player = $AnimationPlayer
 	super()
 	if rng_seed != 0:
 		rng.seed = rng_seed
 	else:
 		rng.randomize()
-	sprite_rest_y = body_sprite.position.y
 	UpdateManager.turn_finished.connect(_on_turn_finished)
 
 ## Runs one turn of whichever state the boss is in.
@@ -87,7 +87,7 @@ func take_turn() -> void:
 			if _advance_attack():
 				state = State.RECOVERING
 				recovery_left = recovery_turns
-				print("Boss finished %s, recovering for %d turns" % [AttackType.keys()[current_attack], recovery_left])
+				_log("Boss finished %s, recovering for %d turns" % [AttackType.keys()[current_attack], recovery_left])
 		State.RECOVERING:
 			recovery_left -= 1
 			if recovery_left <= 0:
@@ -135,7 +135,7 @@ func _start_attack(type: AttackType) -> void:
 			_start_belch()
 		AttackType.TONGUE:
 			_start_tongue()
-	print("Boss starts %s" % AttackType.keys()[type])
+	_log("Boss starts %s" % AttackType.keys()[type])
 
 ## Advances the current attack by one turn.
 ## [return] True when the attack has finished and the boss should recover.
@@ -154,6 +154,8 @@ func _advance_attack() -> bool:
 
 ## Cancels anything in progress, then removes the boss.
 func die() -> void:
+	_clear_arena_hazards()
+	defeated.emit()
 	state = State.IDLE
 	if tongue_telegraph != null:
 		tongue_telegraph.clear()
@@ -175,6 +177,15 @@ func die() -> void:
 		wave.clear()
 	shockwaves.clear()
 	super()
+
+## Removes everything the boss left lying around, so the player isn't killed after winning.
+func _clear_arena_hazards() -> void:
+	for entity: Entity in GridWorld.loose_entities.duplicate():
+		if is_instance_valid(entity) and entity is Fly:
+			entity.die()
+	for effect: TileEffect in GridWorld.effects.values():
+		if is_instance_valid(effect):
+			effect.queue_free()
 
 ## Picks a direction and length, then shows the warning. The tongue lands next turn.
 ## If the boss can't aim anywhere, nothing is shown and the attack does nothing.
@@ -474,7 +485,6 @@ func _set_jump_progress(t: float, start_position: Vector2, end_position: Vector2
 
 ## Lands: clears whoever is in the way, takes the new cells and starts the shockwave.
 func _on_jump_landed() -> void:
-	body_sprite.position.y = sprite_rest_y
 	_displace_landing_blockers(jump_target)
 	GridWorld.move_entity(self, jump_target)
 	position = cell_to_position(grid_position)
@@ -546,3 +556,9 @@ func _advance_shockwave(wave: Shockwave) -> void:
 		return
 	wave.ring = next_ring
 	wave.telegraph = show_telegraph(next_cells, null, shockwave_tint)
+
+## Prints a message when debug_log is on.
+## [param message] The text to print.
+func _log(message: String) -> void:
+	if debug_log:
+		print(message)

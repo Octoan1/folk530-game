@@ -11,6 +11,5 @@ region = Rect2(112, 48, 16, 16)
 [resource]
 script = ExtResource("1_fegfd")
 payload = ExtResource("2_imisi")
-weight = 3.0
 lob_texture = SubResource("AtlasTexture_o6hvp")
 metadata/_custom_type_script = "uid://bvjs7i15w4d6t"
