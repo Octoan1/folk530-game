@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" uid="uid://c5rvjj5xhh2ch" path="res://Entities/Raven/raven.tscn" id="13_q3qvb"]
 [ext_resource type="Script" uid="uid://b0xvcvwjdvcd2" path="res://Components/dialog_data.gd" id="14_fxgou"]
 [ext_resource type="PackedScene" uid="uid://4gcmjo3sl268" path="res://Entities/Door/door.tscn" id="15_fxgou"]
+[ext_resource type="PackedScene" uid="uid://bcqq10218w3j1" path="res://Entities/AppearingDoor/appearing_door.tscn" id="16_5hbjk"]
 
 [sub_resource type="Resource" id="Resource_1nrmx"]
 script = ExtResource("14_fxgou")
@@ -49,7 +50,7 @@ tile_map_data = PackedByteArray("AAD7//z/BQACAAIAAAD8//z/BQACAAIAAAD9//z/BQACAAI
 tile_set = ExtResource("2_vu266")
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1564743934]
-tile_map_data = PackedByteArray("AAAqAAgAAAAAAAAAAQANAP//AAAAAAAAAQAMAP//AAAAAAAAAgAMAAAAAAAAAAAAAQAMAP7/AAAAAAAAAQANAP7/AAAAAAAAAQANAAAAAAAAAAAAAQAVAAcAAAAAAAAAAQAuAP3/AAAAAAAAAQAuAAAAAAAAAAAAAgAuAAIAAAAAAAAAAgAuAAEAAAAAAAAAAQAvAAEAAAAAAAAAAQAuAP//AAAAAAAAAQACAAAAAAAAAAAAAQAuAPj/AAAAAAAAAQAKAAAAAAAAAAAABQARAAoAAAAAAAAABwAuAAcAAAAAAAAABwAbAAYAAAAAAAAABAAGAP3/AAAAAAAABAA=")
+tile_map_data = PackedByteArray("AAAqAAgAAAAAAAAAAQANAP//AAAAAAAAAQAMAP//AAAAAAAAAgAMAAAAAAAAAAAAAQAMAP7/AAAAAAAAAQANAP7/AAAAAAAAAQANAAAAAAAAAAAAAQAVAAcAAAAAAAAAAQAuAP3/AAAAAAAAAQAuAAAAAAAAAAAAAgAuAAIAAAAAAAAAAgAuAAEAAAAAAAAAAQAvAAEAAAAAAAAAAQAuAP//AAAAAAAAAQACAAAAAAAAAAAAAQAKAAAAAAAAAAAABQARAAoAAAAAAAAABwAuAAcAAAAAAAAABwAbAAYAAAAAAAAABAAGAP3/AAAAAAAABAA=")
 tile_set = ExtResource("3_7nkd4")
 
 [node name="Player" parent="." unique_id=605168488 instance=ExtResource("4_v6bnm")]
@@ -268,3 +269,6 @@ dialog = SubResource("Resource_5hbjk")
 [node name="Door" parent="." unique_id=274219408 node_paths=PackedStringArray("required_enemies") instance=ExtResource("15_fxgou")]
 position = Vector2(744, -408)
 required_enemies = [NodePath("../Boss")]
+
+[node name="AppearingDoor" parent="." unique_id=1942106818 instance=ExtResource("16_5hbjk")]
+position = Vector2(744, -120)

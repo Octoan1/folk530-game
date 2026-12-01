@@ -121,15 +121,16 @@ func try_move(direction: Vector2i) -> void:
 		if not GridWorld.is_walkable(target_cell):
 			_turn_in_place(turned, null)
 		return
-
-	if GridWorld.is_checkpoint(path.back()):
-		CheckpointManager.set_checkpoint(path.back())
-		GridWorld.light_checkpoint(path.back())
-		health_component.heal_health(health_component.max_health)
 	
 	GridWorld.travel(self, path)
 	_restore_ammo()
 	slide_along(path, SPEED)
+	if GridWorld.is_checkpoint(path.back()):
+		CheckpointManager.set_checkpoint(path.back())
+		await active_tween.finished
+		GridWorld.light_checkpoint(path.back())
+		health_component.heal_health(health_component.max_health)
+	_update_interactable()
 	UpdateManager.run_turn()
 	
 	if path.size() > 2:

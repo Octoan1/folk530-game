@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://clgckgu0apn6m" path="res://Entities/Sigrun/sigrun-Sheet.png" id="1_04273"]
 [ext_resource type="Script" uid="uid://dmd3bdol7kvcl" path="res://Components/npc.gd" id="1_aa8nm"]
+[ext_resource type="PackedScene" uid="uid://c1yf1gaou0joc" path="res://UI/Dialog/interact_label.tscn" id="3_apmo0"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ip0q4"]
 atlas = ExtResource("1_04273")
@@ -14,8 +15,8 @@ metadata/_custom_type_script = "uid://dmd3bdol7kvcl"
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1875080870]
 texture = SubResource("AtlasTexture_ip0q4")
 
-[node name="Label" type="Label" parent="." unique_id=2069905223]
-offset_left = -18.0
-offset_top = -10.0
-offset_right = 22.0
-offset_bottom = 13.0
+[node name="InteractLabel" parent="." unique_id=698523624 instance=ExtResource("3_apmo0")]
+offset_left = -13.0
+offset_top = -16.0
+offset_right = 21.0
+offset_bottom = -9.0

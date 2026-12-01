@@ -11,6 +11,7 @@
 [ext_resource type="Resource" uid="uid://368y0ud5mhw8" path="res://Data/Attack Patterns/front_3.tres" id="8_rlump"]
 [ext_resource type="PackedScene" uid="uid://djdfvgydl2lus" path="res://Entities/Sigrun/Sigrun.tscn" id="11_vhgrh"]
 [ext_resource type="Script" uid="uid://b0xvcvwjdvcd2" path="res://Components/dialog_data.gd" id="12_0btjc"]
+[ext_resource type="PackedScene" uid="uid://bcqq10218w3j1" path="res://Entities/AppearingDoor/appearing_door.tscn" id="12_15afx"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_61hl2"]
 font = ExtResource("8_f5bqe")
@@ -220,3 +221,6 @@ dialog = SubResource("Resource_ip0q4")
 [node name="Sigrun" parent="." unique_id=397708135 instance=ExtResource("11_vhgrh")]
 position = Vector2(1588, 86)
 dialog = SubResource("Resource_apmo0")
+
+[node name="AppearingDoor" parent="." unique_id=1942106818 instance=ExtResource("12_15afx")]
+position = Vector2(1413, 92)
