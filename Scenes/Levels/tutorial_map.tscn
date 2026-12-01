@@ -31,6 +31,7 @@ metadata/_custom_type_script = "uid://b0xvcvwjdvcd2"
 
 [sub_resource type="Resource" id="Resource_ip0q4"]
 script = ExtResource("12_0btjc")
+speaker = "Ronny"
 lines = PackedStringArray("There are some unique tiles ahead. Goo, fire, and hearts.", "Fire damages you when you walk on it. But picking up a heart heals you.", "The goo freezes you for one turn. Be careful not to get stuck.", "One more thing, press z to fire arrows. ", "Everytime you fire an arrow or swing your sword, you\'ll have to move before firing again.")
 metadata/_custom_type_script = "uid://b0xvcvwjdvcd2"
 

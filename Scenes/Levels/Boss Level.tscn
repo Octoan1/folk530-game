@@ -18,7 +18,7 @@
 [sub_resource type="Resource" id="Resource_1nrmx"]
 script = ExtResource("14_fxgou")
 speaker = "Reginald"
-lines = PackedStringArray("Frogbrodd is your last obstacle but be careful.", "He has many 3 different attacks and can summon flies.", "Stay out of dangerous areas and weave in attacks where you can to win.")
+lines = PackedStringArray("Frogbrodd is your last obstacle but be careful.", "He has many 3 different attacks and can summon flies.", "Stay out of dangerous areas and weave in attacks where you can to win.", "Sigrunn is counting on you!")
 metadata/_custom_type_script = "uid://b0xvcvwjdvcd2"
 
 [sub_resource type="Resource" id="Resource_d8wq7"]
