@@ -4,9 +4,14 @@
 [ext_resource type="PackedScene" uid="uid://dfop2xbvm74h3" path="res://Entities/Player/Attack/player_attack.tscn" id="2_5c2io"]
 [ext_resource type="Texture2D" uid="uid://cl43cjoivfvmm" path="res://Entities/Player/player-Sheet.png" id="3_5c2io"]
 [ext_resource type="Texture2D" uid="uid://bdvxb1cxioje5" path="res://Entities/Player/icon.png" id="5_5c2io"]
-[ext_resource type="PackedScene" uid="uid://b6ofspxi4atgv" path="res://UI/Health/health_bar.tscn" id="6_01a4e"]
+[ext_resource type="Texture2D" uid="uid://b0kava3017gvc" path="res://Entities/Player/Attack/sword.png" id="5_lub02"]
 [ext_resource type="AnimationLibrary" uid="uid://cnomtpl6jd7ib" path="res://Data/Animations/EntityAnimation.res" id="6_4wf4l"]
+[ext_resource type="Script" uid="uid://cel7mo5uxp4t3" path="res://UI/sword_ui.gd" id="6_x1y6q"]
 [ext_resource type="PackedScene" uid="uid://ch7qqyi7n5htd" path="res://Components/Hurtbox/Hurtbox.tscn" id="7_01a4e"]
+[ext_resource type="Script" uid="uid://bvd6iasiknpgn" path="res://Entities/Player/health_ui.gd" id="7_owvpp"]
+[ext_resource type="Texture2D" uid="uid://dy2jj3lli71r6" path="res://Entities/Projectile/arrow-Sheet.png" id="7_x1y6q"]
+[ext_resource type="Script" uid="uid://d6huauaajlls" path="res://UI/arrow_ui.gd" id="8_ap3xn"]
+[ext_resource type="Texture2D" uid="uid://dprt8kdj8lerf" path="res://UI/Health/Heart.png" id="8_xr8lj"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_80ryp"]
 atlas = ExtResource("3_5c2io")
@@ -493,6 +498,90 @@ animations = [{
 script = ExtResource("1_kk56y")
 attack_scene = ExtResource("2_5c2io")
 
+[node name="PlayerUI" type="CanvasLayer" parent="." unique_id=152607658]
+visible = false
+
+[node name="ColorRect" type="ColorRect" parent="PlayerUI" unique_id=1694177210]
+custom_minimum_size = Vector2(100, 100)
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -14.0
+offset_right = 300.0
+offset_bottom = 86.0
+grow_vertical = 0
+color = Color(0.24115604, 0.24115604, 0.24115604, 1)
+
+[node name="SwordUI" type="TextureRect" parent="PlayerUI" unique_id=152727246]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -16.0
+offset_right = 25.999996
+grow_vertical = 0
+texture = ExtResource("5_lub02")
+expand_mode = 1
+stretch_mode = 2
+script = ExtResource("6_x1y6q")
+
+[node name="ArrowUIHBox" type="HBoxContainer" parent="PlayerUI" unique_id=1895844138]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -66.0
+offset_top = -16.0
+offset_right = -10.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("8_ap3xn")
+
+[node name="ArrowUI" type="TextureRect" parent="PlayerUI/ArrowUIHBox" unique_id=1028861526]
+layout_mode = 2
+texture = ExtResource("7_x1y6q")
+stretch_mode = 2
+
+[node name="ArrowUI2" type="TextureRect" parent="PlayerUI/ArrowUIHBox" unique_id=1886067170]
+layout_mode = 2
+texture = ExtResource("7_x1y6q")
+stretch_mode = 2
+
+[node name="ArrowUI3" type="TextureRect" parent="PlayerUI/ArrowUIHBox" unique_id=811489044]
+layout_mode = 2
+texture = ExtResource("7_x1y6q")
+stretch_mode = 2
+
+[node name="HealthHBox" type="HBoxContainer" parent="PlayerUI" unique_id=1077494170]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -28.0
+offset_top = -15.0
+offset_right = 28.0
+offset_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("7_owvpp")
+
+[node name="HeartUI" type="TextureRect" parent="PlayerUI/HealthHBox" unique_id=574715588]
+layout_mode = 2
+texture = ExtResource("8_xr8lj")
+stretch_mode = 2
+
+[node name="HeartUI2" type="TextureRect" parent="PlayerUI/HealthHBox" unique_id=842419158]
+layout_mode = 2
+texture = ExtResource("8_xr8lj")
+stretch_mode = 2
+
+[node name="HeartUI3" type="TextureRect" parent="PlayerUI/HealthHBox" unique_id=1694218864]
+layout_mode = 2
+texture = ExtResource("8_xr8lj")
+stretch_mode = 2
+
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=222711314]
 z_index = 1
 sprite_frames = SubResource("SpriteFrames_bd4fl")
@@ -509,14 +598,10 @@ limit_smoothed = true
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=441530534]
 libraries/ = ExtResource("6_4wf4l")
 
-[node name="HealthBar" parent="." unique_id=896749661 instance=ExtResource("6_01a4e")]
-offset_left = -10.0
-offset_top = -13.0
-offset_right = -10.0
-offset_bottom = -13.0
-scale = Vector2(0.5, 0.5)
-
 [node name="Hurtbox" parent="." unique_id=1536462536 instance=ExtResource("7_01a4e")]
 collision_layer = 1
 
+[connection signal="arrows_changed" from="." to="PlayerUI/ArrowUIHBox" method="_on_player_arrows_changed"]
+[connection signal="health_changed" from="." to="PlayerUI/HealthHBox" method="_on_player_health_changed"]
+[connection signal="sword_ready_changed" from="." to="PlayerUI/SwordUI" method="_on_player_sword_ready_changed"]
 [connection signal="animation_finished" from="AnimatedSprite2D" to="." method="_on_animated_sprite_2d_animation_finished"]
