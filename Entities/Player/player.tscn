@@ -12,7 +12,7 @@
 [ext_resource type="Script" uid="uid://bvd6iasiknpgn" path="res://Entities/Player/health_ui.gd" id="7_owvpp"]
 [ext_resource type="Texture2D" uid="uid://dy2jj3lli71r6" path="res://Entities/Projectile/arrow-Sheet.png" id="7_x1y6q"]
 [ext_resource type="Script" uid="uid://d6huauaajlls" path="res://UI/arrow_ui.gd" id="8_ap3xn"]
-[ext_resource type="Texture2D" uid="uid://dmlvn7oc4qwvh" path="res://UI/Health/Heart.png" id="8_xr8lj"]
+[ext_resource type="Texture2D" uid="uid://dprt8kdj8lerf" path="res://UI/Health/Heart.png" id="8_xr8lj"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_80ryp"]
 atlas = ExtResource("3_5c2io")
@@ -554,15 +554,16 @@ texture = ExtResource("7_x1y6q")
 stretch_mode = 2
 
 [node name="HealthHBox" type="HBoxContainer" parent="PlayerUI" unique_id=1077494170]
-anchors_preset = 3
-anchor_left = 1.0
+anchors_preset = 7
+anchor_left = 0.5
 anchor_top = 1.0
-anchor_right = 1.0
+anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -66.0
-offset_top = -16.0
-offset_right = -10.0
-grow_horizontal = 0
+offset_left = -28.0
+offset_top = -15.0
+offset_right = 28.0
+offset_bottom = 1.0
+grow_horizontal = 2
 grow_vertical = 0
 script = ExtResource("7_owvpp")
 
