@@ -335,14 +335,16 @@ func _play_tongue_visual(direction: Vector2i, length: int) -> void:
 	var starts: Array[Vector2i] = _get_lane_starts(direction)
 	var start_world: Vector2 = Vector2.ZERO
 	for cell: Vector2i in starts:
-		start_world += GridWorld.cell_to_world(cell)
+		# The lane start is the first cell past the boss, so step back one to land on the boss's edge cell.
+		start_world += GridWorld.cell_to_world(cell - direction)
 	start_world /= float(starts.size())
 
 	tongue_node = tongue_scene.instantiate() as Tongue
 	get_parent().add_child(tongue_node)
 	tongue_node.finished.connect(_on_tongue_finished)
 	_set_animating(true)
-	tongue_node.play(start_world, direction, length, float(GridWorld.get_tile_size().x))
+	# One extra segment, because the visual now starts on the boss's own cell.
+	tongue_node.play(start_world, direction, length + 1, float(GridWorld.get_tile_size().x))
 
 ## Lets input and turns continue once the tongue has pulled back.
 func _on_tongue_finished() -> void:
