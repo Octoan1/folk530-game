@@ -1,11 +1,13 @@
 extends HBoxContainer
 
+@onready var hearts: Array[Node] = get_children()
 
-# Called when the node enters the scene tree for the first time.
-func _ready() -> void:
-	pass # Replace with function body.
-
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
+func _on_player_health_changed(val: float) -> void:
+	print(val)
+	print(hearts)
+	for i:int in range(hearts.size()):
+		# Dim spent arrows instead of hiding them
+		if i < val:
+			hearts[i].modulate = Color(1.0, 1.0, 1.0, 1.0)
+		else:
+			hearts[i].modulate = Color(0.294, 0.294, 0.294, 1.0)
