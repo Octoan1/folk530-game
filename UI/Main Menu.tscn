@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://cl43cjoivfvmm" path="res://Entities/Player/player-Sheet.png" id="4_khn32"]
 [ext_resource type="Texture2D" uid="uid://bdvxb1cxioje5" path="res://Entities/Player/icon.png" id="5_x7wk2"]
 [ext_resource type="AnimationLibrary" uid="uid://cnomtpl6jd7ib" path="res://Data/Animations/EntityAnimation.res" id="6_ebc80"]
+[ext_resource type="Texture2D" uid="uid://w0bqds5ukq0w" path="res://UI/MenuFire.png" id="7_khn32"]
 
 [sub_resource type="Animation" id="Animation_hpr3j"]
 resource_name = "Flash"
@@ -536,6 +537,35 @@ animations = [{
 "speed": 4.0
 }]
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_x7wk2"]
+atlas = ExtResource("7_khn32")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ebc80"]
+atlas = ExtResource("7_khn32")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_745pv"]
+atlas = ExtResource("7_khn32")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_4cstu"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x7wk2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ebc80")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_745pv")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
 [node name="MainMenu" type="Node2D" unique_id=501020133]
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1116599663]
@@ -592,7 +622,7 @@ position = Vector2(10, -11)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Player" unique_id=222711314]
 z_index = 1
-position = Vector2(81, 115)
+position = Vector2(96, 121)
 sprite_frames = SubResource("SpriteFrames_bd4fl")
 animation = &"IdleRight"
 autoplay = "IdleRight"
@@ -604,5 +634,12 @@ texture = ExtResource("5_x7wk2")
 [node name="AnimationPlayer" type="AnimationPlayer" parent="Player" unique_id=441530534]
 libraries/ = ExtResource("6_ebc80")
 autoplay = &"RESET"
+
+[node name="AnimatedSprite2D2" type="AnimatedSprite2D" parent="." unique_id=1070617465]
+position = Vector2(128, 113)
+sprite_frames = SubResource("SpriteFrames_4cstu")
+autoplay = "default"
+frame = 1
+frame_progress = 0.8107365
 
 [connection signal="animation_finished" from="Player/AnimatedSprite2D" to="Player" method="_on_animated_sprite_2d_animation_finished"]
