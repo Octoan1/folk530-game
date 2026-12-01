@@ -58,10 +58,6 @@ region = Rect2(0, 576, 96, 96)
 atlas = ExtResource("1_y4shp")
 region = Rect2(0, 672, 96, 96)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_pvie6"]
-atlas = ExtResource("1_y4shp")
-region = Rect2(0, 960, 96, 96)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_ga304"]
 atlas = ExtResource("1_y4shp")
 region = Rect2(0, 768, 96, 96)
@@ -69,6 +65,10 @@ region = Rect2(0, 768, 96, 96)
 [sub_resource type="AtlasTexture" id="AtlasTexture_wlb6t"]
 atlas = ExtResource("1_y4shp")
 region = Rect2(0, 864, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pvie6"]
+atlas = ExtResource("1_y4shp")
+region = Rect2(0, 960, 96, 96)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_d5f6e"]
 atlas = ExtResource("1_y4shp")
@@ -182,14 +182,6 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_pvie6")
-}],
-"loop": 0,
-"name": &"TnogueRight",
-"speed": 5.0
-}, {
-"frames": [{
-"duration": 1.0,
 "texture": SubResource("AtlasTexture_ga304")
 }],
 "loop": 0,
@@ -202,6 +194,14 @@ animations = [{
 }],
 "loop": 0,
 "name": &"TongueLeft",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pvie6")
+}],
+"loop": 0,
+"name": &"TongueRight",
 "speed": 5.0
 }, {
 "frames": [{
@@ -220,7 +220,7 @@ health = 20
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1371369312]
 sprite_frames = SubResource("SpriteFrames_0t4wu")
-animation = &"TongueUp"
+animation = &"TongueRight"
 autoplay = "IdleDown"
 
 [node name="Hurtbox" parent="." unique_id=1536462536 instance=ExtResource("2_ssfxk")]
