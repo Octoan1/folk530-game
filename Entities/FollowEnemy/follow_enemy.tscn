@@ -1,19 +1,232 @@
 [gd_scene format=3 uid="uid://d4brf0u8ls687"]
 
-[ext_resource type="Texture2D" uid="uid://ckfqnsylggrm0" path="res://Entities/Skeleton/skeleton.png" id="1_hio5j"]
 [ext_resource type="Script" uid="uid://dd3oy5oxvdeou" path="res://Entities/FollowEnemy/follow_enemy.gd" id="1_yadg8"]
+[ext_resource type="Texture2D" uid="uid://65biyxo8t2js" path="res://Entities/Skeleton/skeleton-Sheet.png" id="2_yadg8"]
 [ext_resource type="PackedScene" uid="uid://b6ofspxi4atgv" path="res://UI/Health/health_bar.tscn" id="3_noyhk"]
 [ext_resource type="PackedScene" uid="uid://ch7qqyi7n5htd" path="res://Components/Hurtbox/Hurtbox.tscn" id="4_yadg8"]
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_udimw"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_0c21w"]
+atlas = ExtResource("2_yadg8")
+region = Rect2(0, 0, 48, 48)
 
-[sub_resource type="Animation" id="Animation_yadg8"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_05nsq"]
+atlas = ExtResource("2_yadg8")
+region = Rect2(0, 144, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hl3u6"]
+atlas = ExtResource("2_yadg8")
+region = Rect2(0, 96, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t2wrk"]
+atlas = ExtResource("2_yadg8")
+region = Rect2(0, 48, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0mgir"]
+atlas = ExtResource("2_yadg8")
+region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vrfyq"]
+atlas = ExtResource("2_yadg8")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wiw43"]
+atlas = ExtResource("2_yadg8")
+region = Rect2(144, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lgyos"]
+atlas = ExtResource("2_yadg8")
+region = Rect2(96, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4o3bd"]
+atlas = ExtResource("2_yadg8")
+region = Rect2(48, 144, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fitib"]
+atlas = ExtResource("2_yadg8")
+region = Rect2(0, 144, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5vern"]
+atlas = ExtResource("2_yadg8")
+region = Rect2(144, 144, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kh07q"]
+atlas = ExtResource("2_yadg8")
+region = Rect2(96, 144, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4fykn"]
+atlas = ExtResource("2_yadg8")
+region = Rect2(48, 96, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_05fgp"]
+atlas = ExtResource("2_yadg8")
+region = Rect2(0, 96, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_py23r"]
+atlas = ExtResource("2_yadg8")
+region = Rect2(144, 96, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2m12x"]
+atlas = ExtResource("2_yadg8")
+region = Rect2(96, 96, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r8tqs"]
+atlas = ExtResource("2_yadg8")
+region = Rect2(48, 48, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q877d"]
+atlas = ExtResource("2_yadg8")
+region = Rect2(0, 48, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k48q3"]
+atlas = ExtResource("2_yadg8")
+region = Rect2(144, 48, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nvvm0"]
+atlas = ExtResource("2_yadg8")
+region = Rect2(96, 48, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ltud0"]
+atlas = ExtResource("2_yadg8")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_noyhk"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0c21w")
+}],
+"loop": 1,
+"name": &"IdleDown",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_05nsq")
+}],
+"loop": 1,
+"name": &"IdleLeft",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hl3u6")
+}],
+"loop": 1,
+"name": &"IdleRight",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t2wrk")
+}],
+"loop": 1,
+"name": &"IdleUp",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0mgir")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vrfyq")
+}],
+"loop": 0,
+"name": &"WalkDown1",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wiw43")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lgyos")
+}],
+"loop": 0,
+"name": &"WalkDown2",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4o3bd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fitib")
+}],
+"loop": 0,
+"name": &"WalkLeft1",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5vern")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kh07q")
+}],
+"loop": 0,
+"name": &"WalkLeft2",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4fykn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_05fgp")
+}],
+"loop": 0,
+"name": &"WalkRight1",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_py23r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2m12x")
+}],
+"loop": 0,
+"name": &"WalkRight2",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r8tqs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q877d")
+}],
+"loop": 0,
+"name": &"WalkUp1",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k48q3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nvvm0")
+}],
+"loop": 0,
+"name": &"WalkUp2",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ltud0")
+}],
+"loop": 2,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="Animation" id="Animation_udimw"]
 resource_name = "RESET"
 length = 0.001
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:modulate")
+tracks/0/path = NodePath("AnimatedSprite2D:modulate")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -22,26 +235,14 @@ tracks/0/keys = {
 "update": 0,
 "values": [Color(0, 1, 1, 1)]
 }
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("AnimatedSprite2D:modulate")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [Color(0, 1, 1, 1)]
-}
 
-[sub_resource type="Animation" id="Animation_hio5j"]
+[sub_resource type="Animation" id="Animation_ejdky"]
 resource_name = "TakeDamage"
 length = 0.5
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:modulate")
+tracks/0/path = NodePath("AnimatedSprite2D:modulate")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -50,39 +251,19 @@ tracks/0/keys = {
 "update": 0,
 "values": [Color(1, 0, 0, 1), Color(0, 1, 1, 1), Color(1, 0, 0, 1), Color(0, 1, 1, 1), Color(1, 0, 0, 1), Color(0, 1, 1, 1)]
 }
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("AnimatedSprite2D:modulate")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
-"update": 0,
-"values": [Color(1, 0, 0, 1), Color(0, 1, 1, 1), Color(1, 0, 0, 1), Color(0, 1, 1, 1), Color(1, 0, 0, 1), Color(0, 1, 1, 1)]
-}
 
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_yadg8"]
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_5jb8e"]
 _data = {
-&"RESET": SubResource("Animation_yadg8"),
-&"TakeDamage": SubResource("Animation_hio5j")
+&"RESET": SubResource("Animation_udimw"),
+&"TakeDamage": SubResource("Animation_ejdky")
 }
 
 [node name="FollowEnemy" type="Node2D" unique_id=1909940509]
 script = ExtResource("1_yadg8")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1683978874]
-visible = false
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1456253812]
 modulate = Color(0, 1, 1, 1)
-sprite_frames = SubResource("SpriteFrames_udimw")
-
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=633869807]
-modulate = Color(0, 1, 1, 1)
-texture = ExtResource("1_hio5j")
-
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1505857915]
-libraries/ = SubResource("AnimationLibrary_yadg8")
+sprite_frames = SubResource("SpriteFrames_noyhk")
 
 [node name="HealthBar" parent="." unique_id=896749661 instance=ExtResource("3_noyhk")]
 offset_left = -8.0
@@ -92,3 +273,8 @@ offset_bottom = -13.0
 scale = Vector2(0.5, 0.5)
 
 [node name="Hurtbox" parent="." unique_id=1536462536 instance=ExtResource("4_yadg8")]
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=290404678]
+libraries/ = SubResource("AnimationLibrary_5jb8e")
+
+[connection signal="animation_finished" from="AnimatedSprite2D" to="." method="_on_animated_sprite_2d_animation_finished"]

@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://dyl8lsfw3cfdp"]
+
+[ext_resource type="Texture2D" uid="uid://bt723r2kgl2ou" path="res://Assets/Objects/Spring Crops.png" id="1_c2dxy"]
+[ext_resource type="Script" uid="uid://81nwr0unkw83" path="res://Components/TileEffects/DamageTile/damage_tile.gd" id="1_sqneq"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0t4wu"]
+atlas = ExtResource("1_c2dxy")
+region = Rect2(192, 48, 16, 16)
+
+[node name="DamageTile" type="Node2D" unique_id=524163349]
+script = ExtResource("1_sqneq")
+lifetime_turns = 5
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1142812016]
+texture = SubResource("AtlasTexture_0t4wu")

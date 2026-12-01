@@ -2,6 +2,8 @@ extends Node
 
 @onready var game_started: bool = false
 @export var main_menu: Node
+const GAME_START: AudioStreamWAV = preload("uid://dysrd7pvhstff")
+const GOAL: AudioStreamWAV = preload("uid://uqlfa0ga3rb4")
 
 @onready var black_fade: BlackFade = $BlackFade
 @onready var level_container: Node = $LevelContainer
@@ -19,6 +21,7 @@ func _ready() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if !game_started:
 		game_started = true
+		AudioManager.play_sfx(GAME_START,1,.6)
 		load_level(start_index, 0.0)
 		main_menu.queue_free()
 	if event.is_action_pressed("level_restart") and not UiManager.is_dialog_open:
@@ -52,6 +55,7 @@ func load_level(index: int, fade_out_dur: float = 0.5, fade_in_dur: float = 0.5)
 
 ## Loads the level after the current one, wraps around at the end.
 func next_level() -> void:
+	AudioManager.play_sfx(GOAL,.5,.2)
 	CheckpointManager.clear()
 	load_level((current_index + 1) % levels.size())
 

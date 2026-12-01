@@ -8,6 +8,8 @@ extends Entity
 
 @onready var hit_area: Area2D = $HitArea
 
+const ARROW_WALL: AudioStreamWAV = preload("uid://b0vr5b845c3i4")
+
 ## True once the projectile's flight is over and it is waiting to be removed.
 var is_spent: bool = false
 ## True once the projectile has damaged something.
@@ -84,6 +86,8 @@ func _despawn(immediately: bool = false) -> void:
 	UpdateManager.unregister(self)
 	if not immediately and active_tween != null and active_tween.is_running():
 		if not active_tween.finished.is_connected(queue_free):
+			AudioManager.play_sfx(ARROW_WALL,randf_range(.6,.8),.6)
 			active_tween.finished.connect(queue_free)
 	else:
+		AudioManager.play_sfx(ARROW_WALL,randf_range(.6,.8),.6)
 		queue_free()
