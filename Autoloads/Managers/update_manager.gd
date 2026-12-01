@@ -3,6 +3,8 @@ extends Node
 var entities: Array[Entity] = []
 var active_animations: int = 0
 
+signal turn_finished ## Emitted after every entity has taken its turn.
+
 ## Adds an entity to the list of things that act each turn.
 ## [param entity] The entity to start tracking.
 func register(entity: Entity) -> void:
@@ -19,7 +21,10 @@ func run_turn() -> void:
 	var entities_copy: Array[Entity] = entities.duplicate()
 	for entity: Entity in entities_copy:
 		if is_instance_valid(entity) and entity.is_inside_tree() and not entity.is_queued_for_deletion():
+			if entity.tick_sleep():
+				continue
 			entity.take_turn()
+	turn_finished.emit()
 
 ## Returns whether entity a should act before entity b.
 ## [param a] The first entity to compare.

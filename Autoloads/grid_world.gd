@@ -1,8 +1,13 @@
 extends Node
 
+const SEARCH_DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT] ## The four ways a step can go.
+const NO_CELL: Vector2i = Vector2i(-99999, -99999) ## Returned when a search finds nothing.
+
 var map: TileMapLayer
 var wall_map: TileMapLayer
 var occupants: Dictionary[Vector2i, Entity] = {}
+var effects: Dictionary[Vector2i, TileEffect] = {} ## Cell to the effect lying on it. At most one per cell.
+var loose_entities: Array[Entity] = [] ## Entities that don't claim a cell (projectiles, flies), found by their grid_position.
 var player: Player
 
 ## Stores the map layers for the current level.
@@ -18,6 +23,8 @@ func clear() -> void:
 	map = null
 	wall_map = null
 	occupants.clear()
+	effects.clear()
+	loose_entities.clear()
 
 ## Converts a grid coordinate into the world position of that tile's center.
 ## [param cell] The grid coordinate to convert.
@@ -64,20 +71,24 @@ func move_entity(entity: Entity, new_cell: Vector2i) -> void:
 	remove_entity(entity)
 	place_entity(entity, new_cell)
 
-## Claims a cell for an entity and updates the entity's grid_position to match.
+## Claims every cell of an entity's footprint and updates its grid_position to match.
 ## [param entity] The entity to place.
-## [param cell] The cell to claim.
+## [param cell] The top-left cell to claim.
 func place_entity(entity: Entity, cell: Vector2i) -> void:
-	assert(not occupants.has(cell), "Cell %s is already occupied!" % cell)
-	occupants[cell] = entity
+	var covered_cells: Array[Vector2i] = entity.get_footprint_at(cell)
+	for covered: Vector2i in covered_cells:
+		assert(not occupants.has(covered), "%s: cell %s is already occupied!" % [entity.name, covered])
+		assert(wall_map.get_cell_tile_data(covered) == null, "Cell %s is already occupied!" % [covered])
+	for covered: Vector2i in covered_cells:
+		occupants[covered] = entity
 	entity.grid_position = cell
 
-## Releases the cell the entity holds, if it actually holds one.
+## Releases every cell the entity holds, if it actually holds them.
 ## [param entity] The entity to remove.
 func remove_entity(entity: Entity) -> void:
-	var cell: Vector2i = entity.grid_position
-	if occupants.get(cell, null) == entity:
-		occupants.erase(cell)
+	for covered: Vector2i in entity.get_footprint():
+		if occupants.get(covered, null) == entity:
+			occupants.erase(covered)
 
 ## Returns whether the ground at the given cell is slippery.
 ## [param cell] The grid coordinate to test.
@@ -126,3 +137,176 @@ func get_sight_direction(from: Vector2i, to: Vector2i, max_range: int) -> Vector
 		if wall_map.get_cell_tile_data(target) != null or (ent != null and ent.blocks_vision):
 			return Vector2i.ZERO
 	return direction
+
+## Returns the size of one tile in pixels.
+## [return] The tile size of the ground layer.
+func get_tile_size() -> Vector2i:
+	assert(map != null, "map is null! Make sure it is added to the levels export!")
+	return map.tile_set.tile_size
+
+## Returns whether an entity's whole footprint could sit with its top-left at the given cell.
+## Cells the entity already holds count as free.
+## [param entity] The entity to test.
+## [param cell] The top-left cell to test.
+## [return] True if every covered cell is walkable and not held by someone else.
+func can_fit(entity: Entity, cell: Vector2i) -> bool:
+	for covered: Vector2i in entity.get_footprint_at(cell):
+		if not is_walkable(covered):
+			return false
+		var occupant: Entity = get_entity_at(covered)
+		if occupant != null and occupant != entity:
+			return false
+	return true
+
+## Returns each entity standing on any of the given cells, once each.
+## Includes entities that don't block cells, such as flies, by their logical grid position.
+## [param cells] The cells to look at.
+## [return] The unique entities found, in the order they were first seen.
+func get_entities_in(cells: Array[Vector2i]) -> Array[Entity]:
+	var found: Array[Entity] = []
+	for cell: Vector2i in cells:
+		var entity: Entity = get_entity_at(cell)
+		if entity != null and not found.has(entity):
+			found.append(entity)
+	for loose: Entity in loose_entities:
+		if not is_instance_valid(loose) or loose.is_queued_for_deletion():
+			continue
+		if cells.has(loose.grid_position) and not found.has(loose):
+			found.append(loose)
+	return found
+
+## Creates an effect on a cell. By default it refuses if the cell already has an effect.
+## If someone is standing on the cell, the effect triggers on them straight away.
+## [param scene] The effect scene to spawn.
+## [param cell] The cell to put it on.
+## [param replace_existing] If true, an effect already on the cell is removed to make room.
+## [return] The new effect, or null if the cell has no ground or is taken.
+func add_effect(scene: PackedScene, cell: Vector2i, replace_existing: bool = false) -> TileEffect:
+	if not is_walkable(cell):
+		return null
+	if has_effect(cell):
+		if not replace_existing:
+			return null
+		var old: TileEffect = effects[cell]
+		old.queue_free()
+	var effect: TileEffect = scene.instantiate() as TileEffect
+	map.add_child(effect)
+	effect.setup(cell)
+	effects[cell] = effect
+	var occupant: Entity = get_entity_at(cell)
+	if occupant != null:
+		effect.trigger(occupant)
+	return effect
+
+## Commits a move along a path, then triggers the effect on every cell the entity passed through.
+## The caller still animates the move itself with slide_along.
+## [param entity] The entity that moved.
+## [param path] The cells it passed through, in order, ending at its final cell.
+func travel(entity: Entity, path: Array[Vector2i]) -> void:
+	if path.is_empty():
+		return
+	move_entity(entity, path.back())
+	var triggered: Array[TileEffect] = []
+	for step: Vector2i in path:
+		for covered: Vector2i in entity.get_footprint_at(step):
+			var effect: TileEffect = effects.get(covered, null)
+			if effect == null or triggered.has(effect):
+				continue
+			triggered.append(effect)
+			effect.trigger(entity)
+			if not is_instance_valid(entity) or entity.is_queued_for_deletion():
+				return
+
+## Finds the shortest route between two cells using breadth-first search.
+## Walls and other entities block the route, but the destination itself is allowed to be occupied.
+## [param from] The cell to start from.
+## [param to] The cell to reach, usually the one the player is standing on.
+## [param extra_blocked] Additional cells the route must avoid, such as cells held by other flies. The destination is exempt.
+## [param max_nodes] Cap on how many cells the search will look at, so a big map can't stall a turn.
+## [return] The cells to walk through in order, ending with the destination. Empty if there is no route.
+func find_path(from: Vector2i, to: Vector2i, extra_blocked: Array[Vector2i] = [], max_nodes: int = 600) -> Array[Vector2i]:
+	var came_from: Dictionary[Vector2i, Vector2i] = {}
+	came_from[from] = from
+	var queue: Array[Vector2i] = [from]
+	var head: int = 0
+	var found: bool = false
+
+	while head < queue.size() and queue.size() < max_nodes:
+		var current: Vector2i = queue[head]
+		head += 1
+		if current == to:
+			found = true
+			break
+		for direction: Vector2i in SEARCH_DIRECTIONS:
+			var next_cell: Vector2i = current + direction
+			if came_from.has(next_cell):
+				continue
+			var passable: bool = false
+			if next_cell == to:
+				passable = is_walkable(next_cell)
+			else:
+				passable = can_enter(next_cell) and not extra_blocked.has(next_cell)
+			if not passable:
+				continue
+			came_from[next_cell] = current
+			queue.append(next_cell)
+
+	var path: Array[Vector2i] = []
+	if not found:
+		return path
+	var step: Vector2i = to
+	while step != from:
+		path.push_front(step)
+		step = came_from[step]
+	return path
+
+## Creates an entity from a scene on a cell.
+## Entities that claim their cell need it to be free. Non-blocking ones, like flies, may land on top of others.
+## [param scene] The entity scene to instance.
+## [param cell] The cell to spawn it on.
+## [param parent] The node to add it to, usually the same parent as the entities already in the level.
+## [return] The new entity, or null if the cell has no ground, or is taken and the entity needs it free.
+func spawn_entity(scene: PackedScene, cell: Vector2i, parent: Node) -> Entity:
+	if not is_walkable(cell):
+		return null
+	var entity: Entity = scene.instantiate() as Entity
+	if entity.occupies_cell and is_occupied(cell):
+		entity.free()
+		return null
+	if entity is Fly and Fly.get_flight_cells().has(cell):
+		entity.free()
+		return null
+	entity.position = cell_to_world(cell)
+	parent.add_child(entity)
+	return entity
+
+## Returns whether a live tile effect is lying on the given cell.
+## An effect that is about to be removed doesn't count.
+## [param cell] The cell to check.
+## [return] True if the cell has an effect.
+func has_effect(cell: Vector2i) -> bool:
+	var effect: TileEffect = effects.get(cell, null)
+	return effect != null and is_instance_valid(effect) and not effect.is_queued_for_deletion()
+
+## Finds the closest cell, by walking distance, that something could stand on.
+## [param origin] The cell to search outward from.
+## [param excluded] Cells that don't count, such as the area being cleared.
+## [param max_nodes] Cap on how many cells the search will look at.
+## [return] The cell, or NO_CELL if there is none nearby.
+func find_nearest_free_cell(origin: Vector2i, excluded: Array[Vector2i], max_nodes: int = 200) -> Vector2i:
+	var seen: Dictionary[Vector2i, bool] = {}
+	seen[origin] = true
+	var queue: Array[Vector2i] = [origin]
+	var head: int = 0
+	while head < queue.size() and queue.size() < max_nodes:
+		var current: Vector2i = queue[head]
+		head += 1
+		if can_enter(current) and not excluded.has(current):
+			return current
+		for direction: Vector2i in SEARCH_DIRECTIONS:
+			var next_cell: Vector2i = current + direction
+			if seen.has(next_cell) or not is_walkable(next_cell):
+				continue
+			seen[next_cell] = true
+			queue.append(next_cell)
+	return NO_CELL

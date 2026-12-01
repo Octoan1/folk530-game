@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BelchTable" format=3 uid="uid://bcf1pc0dv3bn8"]
+
+[ext_resource type="Script" uid="uid://bvjs7i15w4d6t" path="res://Components/BelchComponents/belch_entry.gd" id="1_5yguj"]
+[ext_resource type="Resource" uid="uid://cxiehphlimpqb" path="res://Data/BelchEntries/fly.tres" id="2_4d4b1"]
+[ext_resource type="Script" uid="uid://c4s4wttbvk0nk" path="res://Components/BelchComponents/belch_table.gd" id="2_i1ysl"]
+[ext_resource type="Resource" uid="uid://c8asjx86qxadp" path="res://Data/BelchEntries/sleep_goo.tres" id="3_gw3co"]
+[ext_resource type="Resource" uid="uid://bt2wi65qubyeq" path="res://Data/BelchEntries/damage_tile.tres" id="4_2w3e8"]
+[ext_resource type="Resource" uid="uid://brj6fwy8kg3us" path="res://Data/BelchEntries/health_pickup.tres" id="5_x5xd1"]
+
+[resource]
+script = ExtResource("2_i1ysl")
+entries = Array[ExtResource("1_5yguj")]([ExtResource("2_4d4b1"), ExtResource("3_gw3co"), ExtResource("4_2w3e8"), ExtResource("5_x5xd1")])
+metadata/_custom_type_script = "uid://c4s4wttbvk0nk"

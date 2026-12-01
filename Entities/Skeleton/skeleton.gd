@@ -26,7 +26,7 @@ func take_turn() -> void:
 		resolve_telegraph()
 		return
 
-	try_move()
+	await try_move()
 	if is_queued_for_deletion():
 		return
 
@@ -43,11 +43,12 @@ func try_move() -> void:
 	var path: Array[Vector2i] = get_slide_path(grid_position, direction_vector)
 	if path.is_empty():
 		return
-	GridWorld.move_entity(self, path.back())
+	GridWorld.travel(self, path)
 	if _is_move_visible(path):
 		slide_along(path, SPEED)
+		await active_tween.finished
 	else:
-		position = GridWorld.cell_to_world(grid_position)
+		position = cell_to_position(grid_position)
 		
 	if path.size() > 2:
 		sprite.play("Slide")

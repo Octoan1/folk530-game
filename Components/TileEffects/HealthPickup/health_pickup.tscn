@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://cxleptkar3xq3"]
+
+[ext_resource type="Script" uid="uid://vvgp4vbkj4u2" path="res://Components/TileEffects/HealthPickup/health_pickup.gd" id="1_aet6y"]
+[ext_resource type="Texture2D" uid="uid://bt723r2kgl2ou" path="res://Assets/Objects/Spring Crops.png" id="2_dm4ex"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0t4wu"]
+atlas = ExtResource("2_dm4ex")
+region = Rect2(192, 16, 16, 16)
+
+[node name="HealthPickup" type="Node2D" unique_id=520853909]
+script = ExtResource("1_aet6y")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=772087174]
+texture = SubResource("AtlasTexture_0t4wu")

@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://bdvxb1cxioje5" path="res://Entities/Player/icon.png" id="5_5c2io"]
 [ext_resource type="PackedScene" uid="uid://b6ofspxi4atgv" path="res://UI/Health/health_bar.tscn" id="6_01a4e"]
 [ext_resource type="AnimationLibrary" uid="uid://cnomtpl6jd7ib" path="res://Data/Animations/EntityAnimation.res" id="6_4wf4l"]
+[ext_resource type="PackedScene" uid="uid://ch7qqyi7n5htd" path="res://Components/Hurtbox/Hurtbox.tscn" id="7_01a4e"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_80ryp"]
 atlas = ExtResource("3_5c2io")
@@ -514,5 +515,8 @@ offset_top = -13.0
 offset_right = -10.0
 offset_bottom = -13.0
 scale = Vector2(0.5, 0.5)
+
+[node name="Hurtbox" parent="." unique_id=1536462536 instance=ExtResource("7_01a4e")]
+collision_layer = 1
 
 [connection signal="animation_finished" from="AnimatedSprite2D" to="." method="_on_animated_sprite_2d_animation_finished"]

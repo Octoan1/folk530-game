@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BelchEntry" format=3 uid="uid://c8asjx86qxadp"]
+
+[ext_resource type="Script" uid="uid://bvjs7i15w4d6t" path="res://Components/BelchComponents/belch_entry.gd" id="1_jb4c5"]
+[ext_resource type="Texture2D" uid="uid://bt723r2kgl2ou" path="res://Assets/Objects/Spring Crops.png" id="1_ojddr"]
+[ext_resource type="PackedScene" uid="uid://b8ajbr0xmg7sx" path="res://Components/TileEffects/SleepGoo/sleep_goo.tscn" id="2_y5d0a"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_srnsq"]
+atlas = ExtResource("1_ojddr")
+region = Rect2(112, 80, 16, 16)
+
+[resource]
+script = ExtResource("1_jb4c5")
+payload = ExtResource("2_y5d0a")
+lob_texture = SubResource("AtlasTexture_srnsq")
+metadata/_custom_type_script = "uid://bvjs7i15w4d6t"
