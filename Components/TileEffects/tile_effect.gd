@@ -33,13 +33,12 @@ func trigger(entity: Entity) -> void:
 	if consumed_on_use:
 		queue_free()
 
-## Returns whether this effect does anything to the entity. The boss is immune to all effects.
+## Returns whether this effect does anything to the entity. Only the player is affected.
+## Enemies, the boss, flies and rocks walk or fly over effects without triggering them.
 ## [param entity] The entity to check.
 ## [return] True if apply() should run.
 func affects(entity: Entity) -> bool:
-	if entity.is_flying:
-		return false
-	return entity is Player or (entity is Enemy and not entity is Boss)
+	return entity is Player
 
 ## Does the effect's work. Subclasses override this.
 ## [param _entity] The entity being affected.
