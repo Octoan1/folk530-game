@@ -4,6 +4,8 @@ extends Entity
 var telegraphed_cells: Array[Vector2i] = [] ## The cells currently marked as dangerous. The attack lands on these next turn.
 var attack_markers: Array[Attack] = [] ## The marker nodes that draw the telegraphed cells.
 
+const ENEMY_ATTACK: AudioStreamMP3 = preload("uid://b7crsolp2t7fg")
+
 ## Sets the enemy to act from the turn list and be hittable by the player.
 func _init() -> void:
 	super()
@@ -32,6 +34,7 @@ func start_telegraph() -> bool:
 
 ## Hits the player if they are standing on any marked cell, then removes the markers.
 func resolve_telegraph() -> void:
+	AudioManager.play_sfx(ENEMY_ATTACK, randf_range(.8,1), .5)
 	for cell: Vector2i in telegraphed_cells:
 		var target: Entity = GridWorld.get_entity_at(cell)
 		if target is Player:

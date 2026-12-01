@@ -12,6 +12,8 @@ const PLAYER_ATTACK: AudioStreamWAV = preload("res://Assets/Sounds/SFX/PlayerAtt
 const SNOW_WALK: AudioStreamWAV = preload("res://Assets/Sounds/SFX/SnowWalk.wav")
 const PLAYER_DAMAGED: AudioStreamWAV = preload("res://Assets/Sounds/SFX/PlayerDamaged.wav")
 const PLAYER_DEATH: AudioStreamWAV = preload("res://Assets/Sounds/SFX/PlayerDeath.wav")
+const BOW_SHOOT: AudioStreamWAV = preload("uid://bia4yt4d8lrv")
+
 
 signal restart ## Emitted when the player wants the level to restart, such as dying
 signal reached_goal ## emitted when the player reaches the goal
@@ -153,6 +155,7 @@ func try_shoot() -> void:
 
 	_set_animating(true)
 	_play_shoot_sprite()
+	AudioManager.play_sfx(BOW_SHOOT, randf_range(.8,1), .4)
 
 	var target: Entity = GridWorld.get_entity_at(cell)
 	if target != null:
