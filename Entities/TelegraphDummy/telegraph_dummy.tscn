@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://dwbt5d7kjdo2q"]
+
+[ext_resource type="Script" uid="uid://cciegjb36sjm3" path="res://Entities/TelegraphDummy/telegraph_dummy.gd" id="1_j3isw"]
+[ext_resource type="Texture2D" uid="uid://ddlc0vcbeaev8" path="res://Assets/Objects/Baby Chicken Yellow.png" id="2_pahrs"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0t4wu"]
+atlas = ExtResource("2_pahrs")
+region = Rect2(0, 0, 16, 16)
+
+[node name="TelegraphDummy" type="Node2D" unique_id=343314078]
+script = ExtResource("1_j3isw")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1826095346]
+texture = SubResource("AtlasTexture_0t4wu")

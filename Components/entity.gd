@@ -2,6 +2,8 @@ class_name Entity
 extends Node2D
 
 enum Direction { LEFT, RIGHT, UP, DOWN }
+
+const SLEEP_TINT: Color = Color(0.6, 0.65, 1.0) ## Color of a sleeping entity.
 const SPEED: float = 0.1
 const MAX_SLIDE_LENGTH: int = 100
 const DIRECTION_VECTORS: Dictionary[Direction, Vector2i] = {
@@ -11,10 +13,14 @@ const DIRECTION_VECTORS: Dictionary[Direction, Vector2i] = {
 	Direction.DOWN: Vector2i(0, 1)
 }
 
+signal slide_finished ## Emitted whenever the entity's current slide animation ends, even if it replaced an earlier one.
+
 var anim_player: AnimationPlayer
 
+@export var size: Vector2i = Vector2i.ONE ## How many cells wide and tall the entity is. grid_position is its top-left cell.
 @export var attack_pattern: AttackPattern = preload("res://Data/Attack Patterns/front_1.tres") ## The attack pattern this enemy uses. Pick one from the list, or drag a pattern file in.
 @export var damage: int = 1 ## How much damage the enemy does
+@export var health: int = 3 ## How much health the entity starts with. Default 3
 @export var priority: int = 0 ## Lower numbers act first when UpdateManager runs a turn.
 @export var attack_scene: PackedScene ## The entity's attack sprite
 @export var facing: Direction = Direction.RIGHT: ## The direction that the player is facing
@@ -24,13 +30,15 @@ var anim_player: AnimationPlayer
 		if is_node_ready(): 
 			update_animation()
 
-var health_component: HealthComponent
+var health_component: HealthComponent = HealthComponent.new()
+var sleep_turns: int = 0 ## How many of this entity's upcoming turns will be skipped.
 var grid_position: Vector2i = Vector2i(0, 0) ## The position of the entity in relation to the map
 var takes_turns: bool = true ## Whether UpdateManager should call take_turn() on this entity.The player turns this off, since it acts from input instead.
 var is_killable: bool = false ## True if the player can attack them, false otherwise
 var is_animating: bool = false ## True if the entity is animating, false otherwise
 var blocks_vision: bool = false ## True if the entity blocks other entities vision when calling [member GridWorld.get_sight_direction()], false otherwise
 var occupies_cell: bool = true ## Whether this entity claims its grid cell, which blocks other entities from entering it.
+var is_flying: bool = false ## Flying entities ignore tile effects on the ground.
 var active_tween: Tween ## The entity's active tween
 var direction_vector: Vector2i: ## The [Vector2i] that corresponds to the entity's [member facing]
 	get:
@@ -38,23 +46,28 @@ var direction_vector: Vector2i: ## The [Vector2i] that corresponds to the entity
 
 ## Sets up HealthComponent
 func _init() -> void:
-	health_component = HealthComponent.new()
-	health_component.died.connect(die)
+	pass
 
 ## Registers this entity with the UpdateManager when it enters the scene tree.
 ## Gives the entity their grid position.
 func _enter_tree() -> void:
-	grid_position = GridWorld.world_to_cell(global_position)
+	health_component.set_health(health)
+	if not health_component.died.is_connected(die):
+		health_component.died.connect(die)
+	grid_position = position_to_cell(global_position)
 	if occupies_cell:
 		GridWorld.place_entity(self, grid_position)
+	else:
+		GridWorld.loose_entities.append(self)
 	if takes_turns:
 		UpdateManager.register(self)
 
 func _ready() -> void:
-	position = GridWorld.cell_to_world(grid_position)
+	position = cell_to_position(grid_position)
 
 ## Unregisters this entity from the UpdateManager when it leaves the scene tree.
 func _exit_tree() -> void:
+	GridWorld.loose_entities.erase(self)
 	GridWorld.remove_entity(self)
 	UpdateManager.unregister(self)
 	_set_animating(false)
@@ -76,14 +89,15 @@ func slide_along(path: Array[Vector2i], step_duration: float) -> void:
 	_set_animating(true)
 	active_tween.set_trans(Tween.TRANS_LINEAR)
 	for cell: Vector2i in path:
-		var target: Vector2 = GridWorld.cell_to_world(cell)
+		var target: Vector2 = cell_to_position(cell)
 		active_tween.tween_property(self, "position", target, step_duration)
 	if not active_tween.finished.is_connected(_on_tween_end):
 		active_tween.finished.connect(_on_tween_end)
 
-## Updates the entity's animation status.
+## Updates the entity's animation status and tells anyone waiting on the slide.
 func _on_tween_end() -> void:
 	_set_animating(false)
+	slide_finished.emit()
 
 ## Updates the animation of the entity
 func update_animation() -> void:
@@ -167,18 +181,34 @@ func get_attack_cells() -> Array[Vector2i]:
 
 ## Spawns one attack marker on each given cell.
 ## [param cells] The cells to mark.
+## [param scene] The marker scene to use. Falls back to attack_scene when null.
+## [param tint] A color multiplied onto each marker, so one scene can be reused in several colors.
+## [param marker_facing] The direction the markers face. Only matters for directional marker art.
 ## [return] The marker nodes that were created, so the caller can free them later.
-func spawn_attack_markers(cells: Array[Vector2i]) -> Array[Attack]:
-	assert(attack_scene != null, "%s has no attack_scene assigned" % name)
-	var attack_markers: Array[Attack]
+func spawn_attack_markers(cells: Array[Vector2i], scene: PackedScene = null, tint: Color = Color.WHITE, marker_facing: Vector2i = Vector2i.ZERO) -> Array[Attack]:
+	var marker_scene: PackedScene = scene if scene != null else attack_scene
+	assert(marker_scene != null, "%s has no attack_scene assigned" % name)
+	var facing_vector: Vector2i = marker_facing if marker_facing != Vector2i.ZERO else direction_vector
+	var spawned: Array[Attack] = []
 	for cell: Vector2i in cells:
-		#if not GridWorld.is_walkable(cell):
-			#continue
-		var marker: Attack = attack_scene.instantiate() as Attack
+		var marker: Attack = marker_scene.instantiate() as Attack
 		get_parent().add_child(marker)
-		marker.play_at(cell, direction_vector)
-		attack_markers.append(marker)
-	return attack_markers
+		marker.play_at(cell, facing_vector)
+		marker.modulate = tint
+		spawned.append(marker)
+	return spawned
+
+## Marks the given cells and returns a handle the caller can inspect or clear later.
+## Several telegraphs can be alive at once, each with its own cells and color.
+## [param cells] The cells to warn about.
+## [param scene] The marker scene to use. Falls back to attack_scene when null.
+## [param tint] A color multiplied onto each marker.
+## [return] The new Telegraph.
+func show_telegraph(cells: Array[Vector2i], scene: PackedScene = null, tint: Color = Color.WHITE) -> Telegraph:
+	var telegraph: Telegraph = Telegraph.new()
+	telegraph.cells = cells.duplicate()
+	telegraph.markers = spawn_attack_markers(cells, scene, tint)
+	return telegraph
 
 ## Updates this entity's animating flag and keeps UpdateManager's count in sync.
 ## Only reports when the value actually changes, so it can't double count.
@@ -203,6 +233,54 @@ func play_take_damage() -> void:
 func _is_move_visible(path: Array[Vector2i]) -> bool:
 	var view: Rect2 = get_canvas_transform().affine_inverse() * get_viewport_rect()
 	for cell: Vector2i in path:
-		if view.has_point(GridWorld.cell_to_world(cell)):
+		if view.has_point(cell_to_position(cell)):
 			return true
 	return false
+
+## Returns every cell this entity covers right now.
+## [return] The covered cells, row by row.
+func get_footprint() -> Array[Vector2i]:
+	return get_footprint_at(grid_position)
+
+## Returns every cell this entity would cover with its top-left at the given cell.
+## [param cell] The top-left cell.
+## [return] The covered cells, row by row.
+func get_footprint_at(cell: Vector2i) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for y: int in range(size.y):
+		for x: int in range(size.x):
+			cells.append(cell + Vector2i(x, y))
+	return cells
+
+## Returns the offset from the top-left cell's center to the center of the whole footprint.
+## [return] The offset in pixels. Zero for a 1x1 entity.
+func _get_footprint_offset() -> Vector2:
+	return Vector2(size - Vector2i.ONE) * Vector2(GridWorld.get_tile_size()) / 2.0
+
+## Converts a top-left cell into the world position this entity's node should have.
+## [param cell] The top-left cell of the footprint.
+## [return] The world position of the footprint's center.
+func cell_to_position(cell: Vector2i) -> Vector2:
+	return GridWorld.cell_to_world(cell) + _get_footprint_offset()
+
+## Converts the node's world position into the top-left cell of its footprint.
+## [param world_position] The position of the entity's node.
+## [return] The top-left cell.
+func position_to_cell(world_position: Vector2) -> Vector2i:
+	return GridWorld.world_to_cell(world_position - _get_footprint_offset())
+
+## Puts the entity to sleep and tints it.
+## [param turns] How many turns to skip. Never shortens an existing sleep.
+func fall_asleep(turns: int) -> void:
+	sleep_turns = maxi(sleep_turns, turns)
+	modulate = SLEEP_TINT
+
+## Uses up one turn of sleep.
+## [return] True if the entity is asleep this turn and must skip it.
+func tick_sleep() -> bool:
+	if sleep_turns <= 0:
+		return false
+	sleep_turns -= 1
+	if sleep_turns <= 0:
+		modulate = Color.WHITE
+	return true

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dexrbkkkyxvhe"]
 
 [ext_resource type="Script" uid="uid://btjwciv4o2f0l" path="res://Components/attack.gd" id="1_b5udt"]
-[ext_resource type="Texture2D" uid="uid://dbsddxpd7l6ku" path="res://Entities/Skeleton/Attack/attack.png" id="2_bhdcp"]
+[ext_resource type="Texture2D" uid="uid://wvklsiw5gkks" path="res://Entities/attack_def.png" id="2_bhdcp"]
 
 [node name="TileAttack" type="Node2D" unique_id=1396235517]
 visible = false
