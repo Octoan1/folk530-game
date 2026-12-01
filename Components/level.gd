@@ -17,10 +17,12 @@ func _ready() -> void:
 	_apply_camera_limits()
 	player.restart.connect(restart_requested.emit)
 	player.reached_goal.connect(completed.emit)
+	GridWorld.setup_checkpoints()
 	if CheckpointManager.has_checkpoint:
 		GridWorld.move_entity(player, CheckpointManager.checkpoint_cell)
 		player.position = GridWorld.cell_to_world(player.grid_position)
 		player.camera.reset_smoothing()
+		GridWorld.light_checkpoint(CheckpointManager.checkpoint_cell)
 
 func _exit_tree() -> void:
 	GridWorld.clear()
