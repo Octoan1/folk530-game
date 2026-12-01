@@ -7,10 +7,15 @@ enum State { IDLE, ATTACKING, RECOVERING }
 const MAX_TONGUE_LENGTH: int = 64 ## Safety cap so a map with no walls can't loop forever.
 const BELCH_WAVES: int = 3 ## How many waves one belch shoots.
 const JUMP_SPOT_GROUP: StringName = &"boss_jump_spot" ## The group the Marker2D landing spots belong to.
+const DIRECTION_NAMES: Dictionary[Direction, String] = {
+	Direction.LEFT: "Left",
+	Direction.RIGHT: "Right",
+	Direction.UP: "Up",
+	Direction.DOWN: "Down"
+} ## The suffix each facing adds to a directional animation name.
 
-signal defeated ## Emitted once when the boss dies.
+signal defeated ## Emitted once the boss's death animation has finished.
 
-@export var recovery_turns: int = 2 ## Turns the boss does nothing after an attack, giving the player a window to hit it.
 @export var tongue_scene: PackedScene ## The Tongue scene to spawn when the tongue attack fires.
 
 @export_group("Debug")
@@ -36,7 +41,7 @@ signal defeated ## Emitted once when the boss dies.
 @export var shockwave_tile_scene: PackedScene ## The damage tile scene for the shockwave. Its lifetime_turns must be 0.
 @export var landing_damage: int = 2 ## Damage to anything the boss lands on.
 @export var jump_duration: float = 0.6 ## Seconds the arc takes.
-@export var jump_height: float = 48.0 ## How high the sprite rises, in pixels.
+@export var jump_height: float = 48.0 ## How high the boss rises, in pixels.
 @export var max_shockwave_rings: int = 20 ## Safety cap on how far a shockwave spreads.
 @export var shockwave_ring_spacing: int = 2 ## Every Nth ring is solid. 2 is every other ring.
 
@@ -44,6 +49,9 @@ signal defeated ## Emitted once when the boss dies.
 @export var tongue_recovery: int = 1 ## Ticks the boss does nothing after the tongue.
 @export var belch_recovery: int = 2 ## Ticks the boss does nothing after the belch.
 @export var jump_recovery: int = 5 ## Ticks the boss does nothing after the jump.
+
+@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var hurtbox: Hurtbox = $Hurtbox
 
 var tongue_telegraph: Telegraph ## The warning shown for the pending tongue, or null.
 var tongue_direction: Vector2i = Vector2i.ZERO ## The direction of the pending tongue.
@@ -58,22 +66,25 @@ var lobs_in_flight: int = 0 ## How many arcs have not landed yet.
 
 var jump_target: Vector2i = Vector2i.ZERO ## Top-left cell of the planned landing. Equal to grid_position means no jump.
 var jump_telegraph: Telegraph ## The warning shown on the landing tiles.
+var jump_tween: Tween ## The jump arc while it is playing, or null.
 var shockwaves: Array[Shockwave] = [] ## Shockwaves currently spreading.
 
 var state: State = State.IDLE ## What the boss is currently doing.
 var current_attack: AttackType = AttackType.JUMP ## The attack in progress, or the last one used.
 var has_used_attack: bool = false ## False until the first attack starts. Stops the no-repeat rule from using a stale value.
 var recovery_left: int = 0 ## Turns of recovery remaining.
-var attack_turns_left: int = 0 ## Placeholder timer for the stub attacks. Real attacks replace this.
+var attack_turns_left: int = 0 ## How many more turns the current attack runs.
 var bag: Array[AttackType] = [] ## Attacks still to be dealt before the next reshuffle.
 var rng: RandomNumberGenerator = RandomNumberGenerator.new() ## The boss's own random source.
+var pose: String = "" ## The animation held during an attack. Empty means the boss is idle.
+var is_dying: bool = false ## True once the boss has died and is playing its death animation.
 
 ## Makes sure the boss still takes turns, and turns off the missing-pattern warning.
 func _init() -> void:
 	super()
 	warns_without_pattern = false
 
-## Seeds the random generator.
+## Seeds the random generator and starts listening for animation and turn events.
 func _ready() -> void:
 	anim_player = $AnimationPlayer
 	super()
@@ -82,11 +93,14 @@ func _ready() -> void:
 	else:
 		rng.randomize()
 	UpdateManager.turn_finished.connect(_on_turn_finished)
+	sprite.animation_finished.connect(_on_sprite_animation_finished)
+	update_animation()
 
 ## Runs one turn of whichever state the boss is in.
 func take_turn() -> void:
 	match state:
 		State.IDLE:
+			_face_player()
 			_start_attack(_pick_next_attack())
 		State.ATTACKING:
 			if _advance_attack():
@@ -94,6 +108,7 @@ func take_turn() -> void:
 				state = State.RECOVERING if recovery_left > 0 else State.IDLE
 				_log("Boss finished %s, recovering for %d turns" % [AttackType.keys()[current_attack], recovery_left])
 		State.RECOVERING:
+			_face_player()
 			recovery_left -= 1
 			if recovery_left <= 0:
 				state = State.IDLE
@@ -127,7 +142,6 @@ func _refill_bag() -> void:
 		bag[bag.size() - 1] = swap_card
 
 ## Begins the given attack and moves the boss into the attacking state.
-## Phases 4, 7 and 8 replace each stub branch with the real attack.
 ## [param type] The attack to begin.
 func _start_attack(type: AttackType) -> void:
 	current_attack = type
@@ -157,11 +171,15 @@ func _advance_attack() -> bool:
 				_fire_tongue()
 	return attack_turns_left <= 0
 
-## Cancels anything in progress, then removes the boss.
+## Cancels everything in progress, leaves the grid, and plays the death animation.
+## The boss is freed, and defeated is emitted, when the animation ends.
 func die() -> void:
+	if is_dying:
+		return
+	is_dying = true
 	_clear_arena_hazards()
-	defeated.emit()
 	state = State.IDLE
+	pose = ""
 	if tongue_telegraph != null:
 		tongue_telegraph.clear()
 		tongue_telegraph = null
@@ -181,7 +199,26 @@ func die() -> void:
 	for wave: Shockwave in shockwaves:
 		wave.clear()
 	shockwaves.clear()
-	super()
+	if is_instance_valid(jump_tween):
+		jump_tween.kill()
+	clear_telegraph()
+
+	_set_animating(false)
+	GridWorld.remove_entity(self)
+	UpdateManager.unregister(self)
+	hurtbox.set_deferred("monitorable", false)
+
+	var frames: SpriteFrames = sprite.sprite_frames
+	if frames != null and frames.has_animation("Death") and not frames.get_animation_loop("Death"):
+		_log("Boss animation: Death")
+		sprite.play("Death")
+	else:
+		_finish_death()
+
+## Announces the defeat and removes the boss.
+func _finish_death() -> void:
+	defeated.emit()
+	queue_free()
 
 ## Removes everything the boss left lying around, so the player isn't killed after winning.
 func _clear_arena_hazards() -> void:
@@ -192,6 +229,75 @@ func _clear_arena_hazards() -> void:
 		if is_instance_valid(effect):
 			effect.queue_free()
 
+# ---------------------------------------------------------------- animation
+
+## Plays an animation on the sprite, warning instead of crashing if it doesn't exist.
+## [param animation_name] The SpriteFrames animation to play.
+func _play(animation_name: String) -> void:
+	var frames: SpriteFrames = sprite.sprite_frames
+	if frames == null or not frames.has_animation(animation_name):
+		push_warning("%s has no animation '%s'" % [name, animation_name])
+		return
+	_log("Boss animation: %s" % animation_name)
+	sprite.play(animation_name)
+
+## Holds an animation for the length of an attack stage.
+## It comes back after being interrupted by a hit.
+## [param animation_name] The animation to hold.
+func _set_pose(animation_name: String) -> void:
+	pose = animation_name
+	_play(animation_name)
+
+## Ends the held animation and goes back to idling.
+func _clear_pose() -> void:
+	pose = ""
+	update_animation()
+
+## Plays the held pose, or the idle animation for the current facing.
+func update_animation() -> void:
+	if is_dying:
+		return
+	if pose != "":
+		_play(pose)
+	else:
+		_play("Idle" + DIRECTION_NAMES[facing])
+
+## Plays the directional hit animation on top of the shared flash.
+func play_take_damage() -> void:
+	if is_dying:
+		return
+	_log("Boss flash: TakeDamage (AnimationPlayer)")
+	super()
+	_play("TakeDamage" + DIRECTION_NAMES[facing])
+
+## Returns the boss to its pose or idle after a one-shot animation ends, or finishes dying.
+func _on_sprite_animation_finished() -> void:
+	var finished: String = sprite.animation
+	if is_dying:
+		if finished == "Death":
+			_finish_death()
+		return
+	if finished.begins_with("TakeDamage") or finished == "Landing":
+		update_animation()
+
+## Turns the boss toward the player along the axis they are farthest apart on.
+## Does nothing while an attack pose is being held.
+func _face_player() -> void:
+	if pose != "" or is_dying or not is_instance_valid(GridWorld.player):
+		return
+	var middle: Vector2i = grid_position + size / 2
+	var delta: Vector2i = GridWorld.player.grid_position - middle
+	if delta == Vector2i.ZERO:
+		return
+	var direction: Vector2i = Vector2i.ZERO
+	if absi(delta.x) >= absi(delta.y):
+		direction = Vector2i(signi(delta.x), 0)
+	else:
+		direction = Vector2i(0, signi(delta.y))
+	facing = DIRECTION_VECTORS.find_key(direction)
+
+# ------------------------------------------------------------------- tongue
+
 ## Picks a direction and length, then shows the warning. The tongue lands next turn.
 ## If the boss can't aim anywhere, nothing is shown and the attack does nothing.
 func _start_tongue() -> void:
@@ -200,6 +306,8 @@ func _start_tongue() -> void:
 	tongue_direction = _pick_tongue_direction()
 	if tongue_direction == Vector2i.ZERO:
 		return
+	facing = DIRECTION_VECTORS.find_key(tongue_direction)
+	_set_pose("Tongue" + DIRECTION_NAMES[facing])
 	tongue_length = _get_tongue_length(tongue_direction)
 	var cells: Array[Vector2i] = _get_tongue_cells(tongue_direction, tongue_length)
 	tongue_telegraph = show_telegraph(cells, null, COLORS.RED)
@@ -239,6 +347,7 @@ func _play_tongue_visual(direction: Vector2i, length: int) -> void:
 ## Lets input and turns continue once the tongue has pulled back.
 func _on_tongue_finished() -> void:
 	_set_animating(false)
+	_clear_pose()
 
 ## Chooses the axis along which the player is farthest from the boss, falling back to the other axis.
 ## [return] The tongue direction, or Vector2i.ZERO if no direction has room.
@@ -297,10 +406,13 @@ func _get_tongue_cells(direction: Vector2i, length: int) -> Array[Vector2i]:
 			cells.append(start + direction * i)
 	return cells
 
+# ------------------------------------------------------------------- belch
+
 ## Starts the belch: switches to the belch pose and warns about the first wave.
 func _start_belch() -> void:
 	attack_turns_left = BELCH_WAVES
-	_set_pose("Belch")
+	_face_player()
+	_set_pose("Belching")
 	_plan_belch_wave()
 
 ## Launches the warned wave, then warns about the next one if there is one.
@@ -309,13 +421,7 @@ func _advance_belch() -> void:
 	if attack_turns_left > 0:
 		_plan_belch_wave()
 	else:
-		_set_pose("Idle")
-
-## Plays an animation by name if the boss has an animation player with it.
-## [param animation_name] The animation to play.
-func _set_pose(animation_name: String) -> void:
-	if anim_player != null and anim_player.has_animation(animation_name):
-		anim_player.play(animation_name)
+		_clear_pose()
 
 ## Chooses the next wave's tiles and what each one receives, then shows the warning.
 func _plan_belch_wave() -> void:
@@ -379,11 +485,11 @@ func _choose_belch_cells() -> Array[Vector2i]:
 	var player_cell: Vector2i = center
 	if is_instance_valid(GridWorld.player):
 		player_cell = GridWorld.player.grid_position
-	
+
 	var reserved: Array[Vector2i] = []
 	for telegraph: Telegraph in active_telegraphs:
 		reserved.append_array(telegraph.cells)
-	
+
 	var candidates: Array[Vector2i] = []
 	var near_player: Array[Vector2i] = []
 	for x: int in range(center.x - belch_range, center.x + belch_range + 1):
@@ -418,11 +524,14 @@ func _draw_random_cells(pool: Array[Vector2i], count: int, chosen: Array[Vector2
 		chosen.append(available[index])
 		available.remove_at(index)
 
+# -------------------------------------------------------------------- jump
+
 ## Picks the landing spot and warns about it. The jump happens next turn.
 func _start_jump() -> void:
 	attack_turns_left = 1
 	jump_target = _pick_landing_cell()
-	_set_pose("JumpPrep")
+	_face_player()
+	_set_pose("PrepareJump")
 	if jump_target != grid_position:
 		jump_telegraph = show_telegraph(get_footprint_at(jump_target), null, landing_tint)
 
@@ -470,15 +579,15 @@ func _jump_distance(cell: Vector2i, player_cell: Vector2i) -> int:
 ## Starts the arc toward the warned spot. The landing resolves when the arc ends.
 func _execute_jump() -> void:
 	if jump_target == grid_position:
-		_set_pose("Idle")
+		_clear_pose()
 		return
 	var start_position: Vector2 = position
 	var end_position: Vector2 = cell_to_position(jump_target)
 	_set_animating(true)
-	_set_pose("Jump")
-	var tween: Tween = create_tween()
-	tween.tween_method(_set_jump_progress.bind(start_position, end_position), 0.0, 1.0, jump_duration)
-	tween.tween_callback(_on_jump_landed)
+	_set_pose("InAir")
+	jump_tween = create_tween()
+	jump_tween.tween_method(_set_jump_progress.bind(start_position, end_position), 0.0, 1.0, jump_duration)
+	jump_tween.tween_callback(_on_jump_landed)
 
 ## Places the boss along the jump: sliding between the two cells while rising and falling in an arc.
 ## [param t] How far through the jump it is, from 0 to 1.
@@ -496,7 +605,8 @@ func _on_jump_landed() -> void:
 	if jump_telegraph != null:
 		jump_telegraph.clear()
 		jump_telegraph = null
-	_set_pose("Idle")
+	pose = ""
+	_play("Landing")
 	_start_shockwave()
 	_set_animating(false)
 
@@ -561,6 +671,8 @@ func _advance_shockwave(wave: Shockwave) -> void:
 		return
 	wave.ring = next_ring
 	wave.telegraph = show_telegraph(next_cells, null, shockwave_tint)
+
+# ------------------------------------------------------------------ helpers
 
 ## Prints a message when debug_log is on.
 ## [param message] The text to print.

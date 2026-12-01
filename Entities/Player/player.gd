@@ -110,14 +110,13 @@ func try_move(direction: Vector2i) -> void:
 	var blocker: Entity = GridWorld.get_entity_at(target_cell)
 	if blocker != null:
 		if not blocker.on_bumped(direction):
+			_turn_in_place(turned, blocker)
 			return
 
 	var path: Array[Vector2i] = get_slide_path(grid_position, direction)
 	if path.is_empty():
-		# Turning toward a wall costs a turn. Pushing into it again doesn't.
-		if turned and not GridWorld.is_walkable(target_cell):
-			_restore_ammo()
-			UpdateManager.run_turn()
+		if not GridWorld.is_walkable(target_cell):
+			_turn_in_place(turned, null)
 		return
 
 	if GridWorld.is_checkpoint(path.back()):
@@ -296,3 +295,15 @@ func _set_sword_ready(value: bool) -> void:
 func _restore_ammo() -> void:
 	_set_sword_ready(true)
 	_set_arrows(arrows + 1)
+
+## Spends a turn when the player turned to face something that won't let them through.
+## Turning toward an NPC you can talk to stays free, so starting a conversation doesn't cost a turn.
+## [param turned] True if the player was facing a different way before this input.
+## [param blocker] The entity in the way, or null if it's a wall.
+func _turn_in_place(turned: bool, blocker: Entity) -> void:
+	if not turned:
+		return
+	if blocker != null and blocker.can_interact():
+		return
+	_restore_ammo()
+	UpdateManager.run_turn()
