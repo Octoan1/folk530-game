@@ -7,6 +7,7 @@ extends Enemy
 @onready var hit_area: Area2D = $HitArea
 
 var has_hit: bool = false ## True once it has hurt the player, so it can only hit once.
+var move_count: int = 0
 
 ## Makes the fly act from the turn list, ignore ground effects, and not block any cell.
 func _init() -> void:
@@ -25,8 +26,12 @@ func _ready() -> void:
 func take_turn() -> void:
 	if not is_instance_valid(GridWorld.player) or GridWorld.player.health_component.is_dead:
 		return
-
-	var path: Array[Vector2i] = GridWorld.find_path(grid_position, GridWorld.player.grid_position)
+	
+	move_count = (move_count + 1) % 2
+	if move_count == 1:
+		return
+	var others: Array[Vector2i] = Fly.get_flight_cells(self)
+	var path: Array[Vector2i] = GridWorld.find_path(grid_position, GridWorld.player.grid_position, others)
 	if path.is_empty():
 		return
 
@@ -57,3 +62,17 @@ func _on_hit_area_entered(area: Area2D) -> void:
 	has_hit = true
 	hurtbox.entity.take_hit(damage)
 	die()
+
+## Lists the cells currently held by living flies.
+## [param ignore] A fly to leave out, usually the one asking.
+## [return] One cell per other fly.
+static func get_flight_cells(ignore: Fly = null) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for entity: Entity in GridWorld.loose_entities:
+		if not is_instance_valid(entity) or entity.is_queued_for_deletion():
+			continue
+		var fly: Fly = entity as Fly
+		if fly == null or fly == ignore:
+			continue
+		cells.append(fly.grid_position)
+	return cells

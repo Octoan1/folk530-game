@@ -217,9 +217,10 @@ func travel(entity: Entity, path: Array[Vector2i]) -> void:
 ## Walls and other entities block the route, but the destination itself is allowed to be occupied.
 ## [param from] The cell to start from.
 ## [param to] The cell to reach, usually the one the player is standing on.
+## [param extra_blocked] Additional cells the route must avoid, such as cells held by other flies. The destination is exempt.
 ## [param max_nodes] Cap on how many cells the search will look at, so a big map can't stall a turn.
 ## [return] The cells to walk through in order, ending with the destination. Empty if there is no route.
-func find_path(from: Vector2i, to: Vector2i, max_nodes: int = 600) -> Array[Vector2i]:
+func find_path(from: Vector2i, to: Vector2i, extra_blocked: Array[Vector2i] = [], max_nodes: int = 600) -> Array[Vector2i]:
 	var came_from: Dictionary[Vector2i, Vector2i] = {}
 	came_from[from] = from
 	var queue: Array[Vector2i] = [from]
@@ -236,7 +237,11 @@ func find_path(from: Vector2i, to: Vector2i, max_nodes: int = 600) -> Array[Vect
 			var next_cell: Vector2i = current + direction
 			if came_from.has(next_cell):
 				continue
-			var passable: bool = is_walkable(next_cell) if next_cell == to else can_enter(next_cell)
+			var passable: bool = false
+			if next_cell == to:
+				passable = is_walkable(next_cell)
+			else:
+				passable = can_enter(next_cell) and not extra_blocked.has(next_cell)
 			if not passable:
 				continue
 			came_from[next_cell] = current
@@ -262,6 +267,9 @@ func spawn_entity(scene: PackedScene, cell: Vector2i, parent: Node) -> Entity:
 		return null
 	var entity: Entity = scene.instantiate() as Entity
 	if entity.occupies_cell and is_occupied(cell):
+		entity.free()
+		return null
+	if entity is Fly and Fly.get_flight_cells().has(cell):
 		entity.free()
 		return null
 	entity.position = cell_to_world(cell)

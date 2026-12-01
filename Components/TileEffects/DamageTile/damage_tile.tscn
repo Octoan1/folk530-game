@@ -9,7 +9,7 @@ region = Rect2(192, 48, 16, 16)
 
 [node name="DamageTile" type="Node2D" unique_id=524163349]
 script = ExtResource("1_sqneq")
-lifetime_turns = 10
+lifetime_turns = 5
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1142812016]
 texture = SubResource("AtlasTexture_0t4wu")
