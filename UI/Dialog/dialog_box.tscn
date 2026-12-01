@@ -3,6 +3,9 @@
 [ext_resource type="Script" uid="uid://bw524rgivvdc3" path="res://UI/Dialog/dialog_box.gd" id="1_ocdso"]
 [ext_resource type="Theme" uid="uid://bcvvv3fsgbe4" path="res://UI/ui_theme.tres" id="2_m1u7f"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_eje0n"]
+bg_color = Color(0.23537049, 0.23537055, 0.23537043, 1)
+
 [node name="DialogBox" type="Control" unique_id=816025234]
 visible = false
 layout_mode = 3
@@ -24,6 +27,7 @@ offset_right = -3.0
 offset_bottom = -3.0
 grow_horizontal = 2
 theme = ExtResource("2_m1u7f")
+theme_override_styles/panel = SubResource("StyleBoxFlat_eje0n")
 
 [node name="RichTextLabel" type="RichTextLabel" parent="Panel" unique_id=1277302676]
 layout_mode = 1

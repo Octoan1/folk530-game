@@ -18,7 +18,7 @@ var is_transitioning: bool = false
 func _ready() -> void:
 	UiManager.pause_restart_UI.connect(restart_level)
 
-func _unhandled_key_input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
 	if !game_started:
 		game_started = true
 		AudioManager.play_sfx(GAME_START,1,.6)

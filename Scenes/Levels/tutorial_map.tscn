@@ -11,7 +11,6 @@
 [ext_resource type="Resource" uid="uid://368y0ud5mhw8" path="res://Data/Attack Patterns/front_3.tres" id="8_rlump"]
 [ext_resource type="PackedScene" uid="uid://djdfvgydl2lus" path="res://Entities/Sigrun/Sigrun.tscn" id="11_vhgrh"]
 [ext_resource type="Script" uid="uid://b0xvcvwjdvcd2" path="res://Components/dialog_data.gd" id="12_0btjc"]
-[ext_resource type="PackedScene" uid="uid://bcqq10218w3j1" path="res://Entities/AppearingDoor/appearing_door.tscn" id="12_15afx"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_61hl2"]
 font = ExtResource("8_f5bqe")
@@ -95,7 +94,7 @@ offset_left = 298.0
 offset_top = -55.0
 offset_right = 375.0
 offset_bottom = -25.0
-text = "Press space to break boxes with your sword"
+text = "Press Z or E to break boxes with your sword"
 label_settings = SubResource("LabelSettings_61hl2")
 horizontal_alignment = 1
 autowrap_mode = 2
@@ -133,6 +132,42 @@ offset_left = 298.0
 offset_top = -61.0
 offset_right = 375.0
 offset_bottom = -20.0
+color = Color(0, 0, 0, 0.5372549)
+
+[node name="MoveHelpLabel" type="Label" parent="." unique_id=230039230]
+z_index = 2
+offset_left = -1.0
+offset_top = -6.0
+offset_right = 76.0
+offset_bottom = 24.0
+text = "Use the Arrow Keys or WASD to Move"
+label_settings = SubResource("LabelSettings_61hl2")
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ColorRect8" type="ColorRect" parent="." unique_id=1687442247]
+offset_left = -1.0
+offset_top = -12.0
+offset_right = 76.0
+offset_bottom = 29.0
+color = Color(0, 0, 0, 0.5372549)
+
+[node name="ArrowHelpLabel" type="Label" parent="." unique_id=1484833634]
+z_index = 2
+offset_left = 1408.0
+offset_top = 16.0
+offset_right = 1485.0
+offset_bottom = 46.0
+text = "Press X or Q to shoot Arrows"
+label_settings = SubResource("LabelSettings_61hl2")
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ColorRect9" type="ColorRect" parent="." unique_id=1772179645]
+offset_left = 1408.0
+offset_top = 10.0
+offset_right = 1485.0
+offset_bottom = 40.0
 color = Color(0, 0, 0, 0.5372549)
 
 [node name="ResetLabel" type="Label" parent="." unique_id=392626949]
@@ -221,6 +256,3 @@ dialog = SubResource("Resource_ip0q4")
 [node name="Sigrun" parent="." unique_id=397708135 instance=ExtResource("11_vhgrh")]
 position = Vector2(1588, 86)
 dialog = SubResource("Resource_apmo0")
-
-[node name="AppearingDoor" parent="." unique_id=1942106818 instance=ExtResource("12_15afx")]
-position = Vector2(1413, 92)
