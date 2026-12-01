@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ce3x65l74vsjc"
-path="res://.godot/imported/tongue.png-15f090bab0bfadc4e9c5f2e85aa45590.ctex"
+uid="uid://j2kfmog11q6w"
+path="res://.godot/imported/fly.png-9c013795d28de6c806c78e5155fb755c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Entities/tongue.png"
-dest_files=["res://.godot/imported/tongue.png-15f090bab0bfadc4e9c5f2e85aa45590.ctex"]
+source_file="res://Entities/Fly/fly.png"
+dest_files=["res://.godot/imported/fly.png-9c013795d28de6c806c78e5155fb755c.ctex"]
 
 [params]
 
