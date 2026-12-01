@@ -46,6 +46,9 @@ shockwave_tint = Color(0.812, 0, 0, 0.541)
 shockwave_tile_scene = ExtResource("7_h5btt")
 max_shockwave_rings = 2
 shockwave_ring_spacing = 1
+tongue_recovery = 4
+belch_recovery = 5
+jump_recovery = 10
 attack_scene = ExtResource("6_nufay")
 
 [node name="Player" parent="." unique_id=605168488 instance=ExtResource("5_tp2yp")]

@@ -40,6 +40,11 @@ signal defeated ## Emitted once when the boss dies.
 @export var max_shockwave_rings: int = 20 ## Safety cap on how far a shockwave spreads.
 @export var shockwave_ring_spacing: int = 2 ## Every Nth ring is solid. 2 is every other ring.
 
+@export_group("Recovery")
+@export var tongue_recovery: int = 1 ## Ticks the boss does nothing after the tongue.
+@export var belch_recovery: int = 2 ## Ticks the boss does nothing after the belch.
+@export var jump_recovery: int = 5 ## Ticks the boss does nothing after the jump.
+
 var tongue_telegraph: Telegraph ## The warning shown for the pending tongue, or null.
 var tongue_direction: Vector2i = Vector2i.ZERO ## The direction of the pending tongue.
 var tongue_length: int = 0 ## How many cells long the pending tongue is.
@@ -85,8 +90,8 @@ func take_turn() -> void:
 			_start_attack(_pick_next_attack())
 		State.ATTACKING:
 			if _advance_attack():
-				state = State.RECOVERING
-				recovery_left = recovery_turns
+				recovery_left = _get_recovery_turns(current_attack)
+				state = State.RECOVERING if recovery_left > 0 else State.IDLE
 				_log("Boss finished %s, recovering for %d turns" % [AttackType.keys()[current_attack], recovery_left])
 		State.RECOVERING:
 			recovery_left -= 1
@@ -562,3 +567,16 @@ func _advance_shockwave(wave: Shockwave) -> void:
 func _log(message: String) -> void:
 	if debug_log:
 		print(message)
+
+## Returns how many ticks the boss rests after an attack.
+## [param type] The attack that just finished.
+## [return] The recovery length in ticks.
+func _get_recovery_turns(type: AttackType) -> int:
+	match type:
+		AttackType.TONGUE:
+			return tongue_recovery
+		AttackType.BELCH:
+			return belch_recovery
+		AttackType.JUMP:
+			return jump_recovery
+	return 0
