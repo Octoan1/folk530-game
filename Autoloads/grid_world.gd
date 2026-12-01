@@ -251,15 +251,19 @@ func find_path(from: Vector2i, to: Vector2i, max_nodes: int = 600) -> Array[Vect
 		step = came_from[step]
 	return path
 
-## Creates an entity from a scene on a free cell.
+## Creates an entity from a scene on a cell.
+## Entities that claim their cell need it to be free. Non-blocking ones, like flies, may land on top of others.
 ## [param scene] The entity scene to instance.
 ## [param cell] The cell to spawn it on.
 ## [param parent] The node to add it to, usually the same parent as the entities already in the level.
-## [return] The new entity, or null if the cell isn't free.
+## [return] The new entity, or null if the cell has no ground, or is taken and the entity needs it free.
 func spawn_entity(scene: PackedScene, cell: Vector2i, parent: Node) -> Entity:
-	if not can_enter(cell):
+	if not is_walkable(cell):
 		return null
 	var entity: Entity = scene.instantiate() as Entity
+	if entity.occupies_cell and is_occupied(cell):
+		entity.free()
+		return null
 	entity.position = cell_to_world(cell)
 	parent.add_child(entity)
 	return entity

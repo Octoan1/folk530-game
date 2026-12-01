@@ -10,7 +10,7 @@ extends Node
 func _unhandled_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or not is_instance_valid(GridWorld.player):
 		return
-	var cell: Vector2i = GridWorld.player.grid_position + GridWorld.player.direction_vector * 5
+	var cell: Vector2i = GridWorld.player.grid_position #+ GridWorld.player.direction_vector * 5
 	match (event as InputEventKey).keycode:
 		KEY_1:
 			GridWorld.add_effect(goo_scene, cell)
