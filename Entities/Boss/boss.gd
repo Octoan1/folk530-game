@@ -37,6 +37,7 @@ const JUMP_SPOT_GROUP: StringName = &"boss_jump_spot" ## The group the Marker2D 
 @export var jump_duration: float = 0.6 ## Seconds the arc takes.
 @export var jump_height: float = 48.0 ## How high the sprite rises, in pixels.
 @export var max_shockwave_rings: int = 20 ## Safety cap on how far a shockwave spreads.
+@export var shockwave_ring_spacing: int = 2 ## Every Nth ring is solid. 2 is every other ring.
 
 var tongue_telegraph: Telegraph ## The warning shown for the pending tongue, or null.
 var tongue_direction: Vector2i = Vector2i.ZERO ## The direction of the pending tongue.
@@ -463,13 +464,13 @@ func _execute_jump() -> void:
 	tween.tween_method(_set_jump_progress.bind(start_position, end_position), 0.0, 1.0, jump_duration)
 	tween.tween_callback(_on_jump_landed)
 
-## Places the boss along the jump, sliding on the ground while only the sprite arcs.
+## Places the boss along the jump: sliding between the two cells while rising and falling in an arc.
 ## [param t] How far through the jump it is, from 0 to 1.
 ## [param start_position] Where the jump began.
 ## [param end_position] Where it ends.
 func _set_jump_progress(t: float, start_position: Vector2, end_position: Vector2) -> void:
-	position = start_position.lerp(end_position, t)
-	body_sprite.position.y = sprite_rest_y - 4.0 * jump_height * t * (1.0 - t)
+	var lift: float = 4.0 * jump_height * t * (1.0 - t)
+	position = start_position.lerp(end_position, t) + Vector2(0.0, -lift)
 
 ## Lands: clears whoever is in the way, takes the new cells and starts the shockwave.
 func _on_jump_landed() -> void:
@@ -509,9 +510,9 @@ func _start_shockwave() -> void:
 	var wave: Shockwave = Shockwave.new()
 	wave.origin = grid_position
 	wave.size = size
-	wave.phase = rng.randi_range(0, 1)
+	wave.ring_spacing = shockwave_ring_spacing
 	wave.ring = 1
-	wave.telegraph = show_telegraph(wave.get_ring_cells(1, true), null, shockwave_tint)
+	wave.telegraph = show_telegraph(wave.get_ring_cells(1), null, shockwave_tint)
 	shockwaves.append(wave)
 
 ## Moves every shockwave forward one ring after each world turn.
@@ -522,6 +523,7 @@ func _on_turn_finished() -> void:
 			shockwaves.erase(wave)
 
 ## Turns the warned ring into damage tiles, removes the old ones, and warns about the next ring.
+## Skipped rings show nothing, so the wave seems to jump across the gap.
 ## [param wave] The shockwave to advance.
 func _advance_shockwave(wave: Shockwave) -> void:
 	wave.clear_tiles()
@@ -537,9 +539,10 @@ func _advance_shockwave(wave: Shockwave) -> void:
 			if tile != null:
 				wave.live_tiles.append(tile)
 
-	var next_ring: int = wave.ring + 1
-	if next_ring > max_shockwave_rings or wave.get_ring_cells(next_ring, false).is_empty():
+	var next_ring: int = wave.ring + maxi(1, wave.ring_spacing)
+	var next_cells: Array[Vector2i] = wave.get_ring_cells(next_ring)
+	if next_ring > max_shockwave_rings or next_cells.is_empty():
 		wave.finished = true
 		return
 	wave.ring = next_ring
-	wave.telegraph = show_telegraph(wave.get_ring_cells(next_ring, true), null, shockwave_tint)
+	wave.telegraph = show_telegraph(next_cells, null, shockwave_tint)

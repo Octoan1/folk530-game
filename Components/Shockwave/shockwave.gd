@@ -4,16 +4,21 @@ extends RefCounted
 var origin: Vector2i = Vector2i.ZERO ## Top-left cell of the boss's footprint where it landed.
 var size: Vector2i = Vector2i.ONE ## Footprint size of the boss.
 var ring: int = 1 ## The ring currently shown as a warning.
-var phase: int = 0 ## 0 or 1. Picks which half of each ring is hit.
+var ring_spacing: int = 2 ## Every Nth ring is solid. 2 means every other ring, 3 means every third.
 var telegraph: Telegraph ## The warning for the upcoming ring, or null.
 var live_tiles: Array[TileEffect] = [] ## The damage tiles currently on the ground.
 var finished: bool = false ## True once there is nothing left to expand into.
 
-## Lists the walkable cells of one square ring around the footprint.
+## Returns whether a ring is solid, meaning it will hit. Ring 1 is always solid, so the first ring is always a warning.
 ## [param k] The ring number, 1 being the ring touching the footprint.
-## [param apply_gaps] If true, only the tiles that are actually hit are returned. If false, the whole ring.
-## [return] The ring's cells.
-func get_ring_cells(k: int, apply_gaps: bool) -> Array[Vector2i]:
+## [return] True if the ring does damage, false if it is skipped.
+func is_ring_solid(k: int) -> bool:
+	return (k - 1) % maxi(1, ring_spacing) == 0
+
+## Lists the walkable cells of one complete square ring around the footprint.
+## [param k] The ring number, 1 being the ring touching the footprint.
+## [return] Every walkable cell at that distance, with no gaps.
+func get_ring_cells(k: int) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
 	var last: Vector2i = origin + size - Vector2i.ONE
 	for x: int in range(origin.x - k, last.x + k + 1):
@@ -23,11 +28,8 @@ func get_ring_cells(k: int, apply_gaps: bool) -> Array[Vector2i]:
 			if maxi(dx, dy) != k:
 				continue
 			var cell: Vector2i = Vector2i(x, y)
-			if not GridWorld.is_walkable(cell):
-				continue
-			if apply_gaps and posmod(x + y + k + phase, 2) != 0:
-				continue
-			cells.append(cell)
+			if GridWorld.is_walkable(cell):
+				cells.append(cell)
 	return cells
 
 ## Removes the damage tiles currently on the ground.

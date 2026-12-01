@@ -37,7 +37,6 @@ tile_set = ExtResource("3_j4d6u")
 [node name="Boss" parent="." unique_id=1659660570 instance=ExtResource("4_etqm1")]
 position = Vector2(-43, -45)
 tongue_scene = ExtResource("5_wbd11")
-force_attack = true
 belch_table = ExtResource("6_efo56")
 targets_per_wave = 2
 lob_duration = 0.8
