@@ -36,6 +36,7 @@ var is_killable: bool = false ## True if the player can attack them, false other
 var is_animating: bool = false ## True if the entity is animating, false otherwise
 var blocks_vision: bool = false ## True if the entity blocks other entities vision when calling [member GridWorld.get_sight_direction()], false otherwise
 var occupies_cell: bool = true ## Whether this entity claims its grid cell, which blocks other entities from entering it.
+var is_flying: bool = false ## Flying entities ignore tile effects on the ground.
 var active_tween: Tween ## The entity's active tween
 var direction_vector: Vector2i: ## The [Vector2i] that corresponds to the entity's [member facing]
 	get:
@@ -54,6 +55,8 @@ func _enter_tree() -> void:
 	grid_position = position_to_cell(global_position)
 	if occupies_cell:
 		GridWorld.place_entity(self, grid_position)
+	else:
+		GridWorld.loose_entities.append(self)
 	if takes_turns:
 		UpdateManager.register(self)
 
@@ -62,6 +65,7 @@ func _ready() -> void:
 
 ## Unregisters this entity from the UpdateManager when it leaves the scene tree.
 func _exit_tree() -> void:
+	GridWorld.loose_entities.erase(self)
 	GridWorld.remove_entity(self)
 	UpdateManager.unregister(self)
 	_set_animating(false)

@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://ceybb838rnfwe"]
+
+[ext_resource type="Script" uid="uid://bmr2m6e61glaq" path="res://Entities/Fly/fly.gd" id="1_h5qfv"]
+[ext_resource type="Texture2D" uid="uid://ddlc0vcbeaev8" path="res://Assets/Objects/Baby Chicken Yellow.png" id="2_w1gge"]
+[ext_resource type="PackedScene" uid="uid://ch7qqyi7n5htd" path="res://Components/Hurtbox/Hurtbox.tscn" id="3_lxy7l"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0t4wu"]
+atlas = ExtResource("2_w1gge")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h5qfv"]
+size = Vector2(8, 8)
+
+[node name="Fly" type="Node2D" unique_id=1317761475]
+script = ExtResource("1_h5qfv")
+health = 1
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1229486080]
+texture = SubResource("AtlasTexture_0t4wu")
+
+[node name="Hurtbox" parent="." unique_id=1536462536 instance=ExtResource("3_lxy7l")]
+
+[node name="HitArea" type="Area2D" parent="." unique_id=815034932]
+collision_layer = 0
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitArea" unique_id=274944304]
+shape = SubResource("RectangleShape2D_h5qfv")

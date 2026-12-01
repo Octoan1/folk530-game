@@ -28,6 +28,8 @@ func trigger(entity: Entity) -> void:
 ## [param entity] The entity to check.
 ## [return] True if apply() should run.
 func affects(entity: Entity) -> bool:
+	if entity.is_flying:
+		return false
 	return entity is Player or (entity is Enemy and not entity is Boss)
 
 ## Does the effect's work. Subclasses override this.

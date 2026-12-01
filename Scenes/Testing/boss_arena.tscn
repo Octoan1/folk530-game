@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://b8ajbr0xmg7sx" path="res://Components/TileEffects/SleepGoo/sleep_goo.tscn" id="10_qulmt"]
 [ext_resource type="PackedScene" uid="uid://dyl8lsfw3cfdp" path="res://Components/TileEffects/DamageTile/damage_tile.tscn" id="11_ou7a0"]
 [ext_resource type="PackedScene" uid="uid://cxleptkar3xq3" path="res://Components/TileEffects/HealthPickup/health_pickup.tscn" id="12_efo56"]
+[ext_resource type="PackedScene" uid="uid://ceybb838rnfwe" path="res://Entities/Fly/fly.tscn" id="13_ou7a0"]
 
 [node name="BossArena" type="Node2D" unique_id=478106636 node_paths=PackedStringArray("map", "wall_map", "player")]
 script = ExtResource("1_u4bqh")
@@ -48,3 +49,4 @@ script = ExtResource("9_nufay")
 goo_scene = ExtResource("10_qulmt")
 damage_scene = ExtResource("11_ou7a0")
 pickup_scene = ExtResource("12_efo56")
+fly_scene = ExtResource("13_ou7a0")

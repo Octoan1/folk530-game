@@ -1,9 +1,12 @@
 extends Node
 
+const SEARCH_DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT] ## The four ways a step can go.
+
 var map: TileMapLayer
 var wall_map: TileMapLayer
 var occupants: Dictionary[Vector2i, Entity] = {}
 var effects: Dictionary[Vector2i, TileEffect] = {} ## Cell to the effect lying on it. At most one per cell.
+var loose_entities: Array[Entity] = [] ## Entities that don't claim a cell (projectiles, flies), found by their grid_position.
 var player: Player
 
 ## Stores the map layers for the current level.
@@ -20,6 +23,7 @@ func clear() -> void:
 	wall_map = null
 	occupants.clear()
 	effects.clear()
+	loose_entities.clear()
 
 ## Converts a grid coordinate into the world position of that tile's center.
 ## [param cell] The grid coordinate to convert.
@@ -154,6 +158,7 @@ func can_fit(entity: Entity, cell: Vector2i) -> bool:
 	return true
 
 ## Returns each entity standing on any of the given cells, once each.
+## Includes entities that don't block cells, such as flies, by their logical grid position.
 ## [param cells] The cells to look at.
 ## [return] The unique entities found, in the order they were first seen.
 func get_entities_in(cells: Array[Vector2i]) -> Array[Entity]:
@@ -162,6 +167,11 @@ func get_entities_in(cells: Array[Vector2i]) -> Array[Entity]:
 		var entity: Entity = get_entity_at(cell)
 		if entity != null and not found.has(entity):
 			found.append(entity)
+	for loose: Entity in loose_entities:
+		if not is_instance_valid(loose) or loose.is_queued_for_deletion():
+			continue
+		if cells.has(loose.grid_position) and not found.has(loose):
+			found.append(loose)
 	return found
 
 ## Creates an effect on a cell, replacing any effect already there.
@@ -202,3 +212,54 @@ func travel(entity: Entity, path: Array[Vector2i]) -> void:
 			effect.trigger(entity)
 			if not is_instance_valid(entity) or entity.is_queued_for_deletion():
 				return
+
+## Finds the shortest route between two cells using breadth-first search.
+## Walls and other entities block the route, but the destination itself is allowed to be occupied.
+## [param from] The cell to start from.
+## [param to] The cell to reach, usually the one the player is standing on.
+## [param max_nodes] Cap on how many cells the search will look at, so a big map can't stall a turn.
+## [return] The cells to walk through in order, ending with the destination. Empty if there is no route.
+func find_path(from: Vector2i, to: Vector2i, max_nodes: int = 600) -> Array[Vector2i]:
+	var came_from: Dictionary[Vector2i, Vector2i] = {}
+	came_from[from] = from
+	var queue: Array[Vector2i] = [from]
+	var head: int = 0
+	var found: bool = false
+
+	while head < queue.size() and queue.size() < max_nodes:
+		var current: Vector2i = queue[head]
+		head += 1
+		if current == to:
+			found = true
+			break
+		for direction: Vector2i in SEARCH_DIRECTIONS:
+			var next_cell: Vector2i = current + direction
+			if came_from.has(next_cell):
+				continue
+			var passable: bool = is_walkable(next_cell) if next_cell == to else can_enter(next_cell)
+			if not passable:
+				continue
+			came_from[next_cell] = current
+			queue.append(next_cell)
+
+	var path: Array[Vector2i] = []
+	if not found:
+		return path
+	var step: Vector2i = to
+	while step != from:
+		path.push_front(step)
+		step = came_from[step]
+	return path
+
+## Creates an entity from a scene on a free cell.
+## [param scene] The entity scene to instance.
+## [param cell] The cell to spawn it on.
+## [param parent] The node to add it to, usually the same parent as the entities already in the level.
+## [return] The new entity, or null if the cell isn't free.
+func spawn_entity(scene: PackedScene, cell: Vector2i, parent: Node) -> Entity:
+	if not can_enter(cell):
+		return null
+	var entity: Entity = scene.instantiate() as Entity
+	entity.position = cell_to_world(cell)
+	parent.add_child(entity)
+	return entity
