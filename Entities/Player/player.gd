@@ -22,6 +22,7 @@ const BOW_SHOOT: AudioStreamWAV = preload("uid://bia4yt4d8lrv")
 signal restart ## Emitted when the player wants the level to restart, such as dying
 signal reached_goal ## emitted when the player reaches the goal
 signal arrows_changed(current: int, maximum: int) ## Emitted whenever the arrow count changes, for a HUD to show.
+signal health_changed(health: float)
 signal sword_ready_changed(is_ready: bool) ## Emitted when the sword is used or recharged.
 
 const DIRECTION_ANIMATIONS: Dictionary[Direction, String] = {
@@ -240,6 +241,7 @@ func take_hit(amount: int = 1) -> void:
 		AudioManager.play_sfx(PLAYER_DAMAGED, randf_range(.9,1.0), .05)
 	
 	super(amount)
+	health_changed.emit(health_component.health)
 
 ## Restarts the level from the start or previous checkpoint
 func die() -> void:
