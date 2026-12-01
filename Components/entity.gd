@@ -2,6 +2,8 @@ class_name Entity
 extends Node2D
 
 enum Direction { LEFT, RIGHT, UP, DOWN }
+
+const SLEEP_TINT: Color = Color(0.6, 0.65, 1.0) ## Color of a sleeping entity.
 const SPEED: float = 0.1
 const MAX_SLIDE_LENGTH: int = 100
 const DIRECTION_VECTORS: Dictionary[Direction, Vector2i] = {
@@ -27,6 +29,7 @@ var anim_player: AnimationPlayer
 			update_animation()
 
 var health_component: HealthComponent = HealthComponent.new()
+var sleep_turns: int = 0 ## How many of this entity's upcoming turns will be skipped.
 var grid_position: Vector2i = Vector2i(0, 0) ## The position of the entity in relation to the map
 var takes_turns: bool = true ## Whether UpdateManager should call take_turn() on this entity.The player turns this off, since it acts from input instead.
 var is_killable: bool = false ## True if the player can attack them, false otherwise
@@ -258,3 +261,19 @@ func cell_to_position(cell: Vector2i) -> Vector2:
 ## [return] The top-left cell.
 func position_to_cell(world_position: Vector2) -> Vector2i:
 	return GridWorld.world_to_cell(world_position - _get_footprint_offset())
+
+## Puts the entity to sleep and tints it.
+## [param turns] How many turns to skip. Never shortens an existing sleep.
+func fall_asleep(turns: int) -> void:
+	sleep_turns = maxi(sleep_turns, turns)
+	modulate = SLEEP_TINT
+
+## Uses up one turn of sleep.
+## [return] True if the entity is asleep this turn and must skip it.
+func tick_sleep() -> bool:
+	if sleep_turns <= 0:
+		return false
+	sleep_turns -= 1
+	if sleep_turns <= 0:
+		modulate = Color.WHITE
+	return true

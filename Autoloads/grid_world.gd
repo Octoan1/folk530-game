@@ -3,6 +3,7 @@ extends Node
 var map: TileMapLayer
 var wall_map: TileMapLayer
 var occupants: Dictionary[Vector2i, Entity] = {}
+var effects: Dictionary[Vector2i, TileEffect] = {} ## Cell to the effect lying on it. At most one per cell.
 var player: Player
 
 ## Stores the map layers for the current level.
@@ -18,6 +19,7 @@ func clear() -> void:
 	map = null
 	wall_map = null
 	occupants.clear()
+	effects.clear()
 
 ## Converts a grid coordinate into the world position of that tile's center.
 ## [param cell] The grid coordinate to convert.
@@ -161,3 +163,42 @@ func get_entities_in(cells: Array[Vector2i]) -> Array[Entity]:
 		if entity != null and not found.has(entity):
 			found.append(entity)
 	return found
+
+## Creates an effect on a cell, replacing any effect already there.
+## If someone is standing on the cell, the effect triggers on them straight away.
+## [param scene] The effect scene to spawn.
+## [param cell] The cell to put it on.
+## [return] The new effect, or null if the cell has no ground.
+func add_effect(scene: PackedScene, cell: Vector2i) -> TileEffect:
+	if not is_walkable(cell):
+		return null
+	var old: TileEffect = effects.get(cell, null)
+	if old != null and is_instance_valid(old):
+		old.queue_free()
+	var effect: TileEffect = scene.instantiate() as TileEffect
+	map.add_child(effect)
+	effect.setup(cell)
+	effects[cell] = effect
+	var occupant: Entity = get_entity_at(cell)
+	if occupant != null:
+		effect.trigger(occupant)
+	return effect
+
+## Commits a move along a path, then triggers the effect on every cell the entity passed through.
+## The caller still animates the move itself with slide_along.
+## [param entity] The entity that moved.
+## [param path] The cells it passed through, in order, ending at its final cell.
+func travel(entity: Entity, path: Array[Vector2i]) -> void:
+	if path.is_empty():
+		return
+	move_entity(entity, path.back())
+	var triggered: Array[TileEffect] = []
+	for step: Vector2i in path:
+		for covered: Vector2i in entity.get_footprint_at(step):
+			var effect: TileEffect = effects.get(covered, null)
+			if effect == null or triggered.has(effect):
+				continue
+			triggered.append(effect)
+			effect.trigger(entity)
+			if not is_instance_valid(entity) or entity.is_queued_for_deletion():
+				return

@@ -22,7 +22,7 @@ func on_bumped(direction: Vector2i) -> bool:
 		if path.is_empty():
 			return false
 
-		GridWorld.move_entity(self, path.back())
+		GridWorld.travel(self, path)
 		slide_along(path, SPEED)
 		AudioManager.play_sfx(ROCK_MOVE, .6, .4)
 		return true

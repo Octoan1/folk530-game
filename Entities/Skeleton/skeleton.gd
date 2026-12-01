@@ -43,7 +43,7 @@ func try_move() -> void:
 	var path: Array[Vector2i] = get_slide_path(grid_position, direction_vector)
 	if path.is_empty():
 		return
-	GridWorld.move_entity(self, path.back())
+	GridWorld.travel(self, path)
 	if _is_move_visible(path):
 		slide_along(path, SPEED)
 		await active_tween.finished

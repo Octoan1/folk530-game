@@ -8,6 +8,10 @@
 [ext_resource type="PackedScene" uid="uid://dqfm2y4mt6bvk" path="res://Entities/Boss/Tongue/tongue.tscn" id="5_wbd11"]
 [ext_resource type="PackedScene" uid="uid://dexrbkkkyxvhe" path="res://Entities/Skeleton/Attack/TileAttack.tscn" id="6_nufay"]
 [ext_resource type="Resource" uid="uid://368y0ud5mhw8" path="res://Data/Attack Patterns/front_3.tres" id="6_wbd11"]
+[ext_resource type="Script" uid="uid://beqdfr6m8q5yh" path="res://Scenes/Testing/tile_effect_test.gd" id="9_nufay"]
+[ext_resource type="PackedScene" uid="uid://b8ajbr0xmg7sx" path="res://Components/TileEffects/SleepGoo/sleep_goo.tscn" id="10_qulmt"]
+[ext_resource type="PackedScene" uid="uid://dyl8lsfw3cfdp" path="res://Components/TileEffects/DamageTile/damage_tile.tscn" id="11_ou7a0"]
+[ext_resource type="PackedScene" uid="uid://cxleptkar3xq3" path="res://Components/TileEffects/HealthPickup/health_pickup.tscn" id="12_efo56"]
 
 [node name="BossArena" type="Node2D" unique_id=478106636 node_paths=PackedStringArray("map", "wall_map", "player")]
 script = ExtResource("1_u4bqh")
@@ -38,3 +42,9 @@ attack_scene = ExtResource("6_nufay")
 
 [node name="Player" parent="." unique_id=605168488 instance=ExtResource("5_tp2yp")]
 attack_pattern = ExtResource("6_wbd11")
+
+[node name="Node" type="Node" parent="." unique_id=2040897208]
+script = ExtResource("9_nufay")
+goo_scene = ExtResource("10_qulmt")
+damage_scene = ExtResource("11_ou7a0")
+pickup_scene = ExtResource("12_efo56")
