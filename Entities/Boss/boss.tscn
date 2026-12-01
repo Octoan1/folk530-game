@@ -16,8 +16,136 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_nkxek")
 }],
+"loop": 0,
+"name": &"Belching",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nkxek")
+}],
+"loop": 0,
+"name": &"Death",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nkxek")
+}],
 "loop": 1,
-"name": &"default",
+"name": &"IdleDown",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nkxek")
+}],
+"loop": 1,
+"name": &"IdleLeft",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nkxek")
+}],
+"loop": 1,
+"name": &"IdleRight",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nkxek")
+}],
+"loop": 1,
+"name": &"IdleUp",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nkxek")
+}],
+"loop": 0,
+"name": &"InAir",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nkxek")
+}],
+"loop": 0,
+"name": &"Landing",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nkxek")
+}],
+"loop": 0,
+"name": &"PrepareJump",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nkxek")
+}],
+"loop": 0,
+"name": &"TakeDamageDown",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nkxek")
+}],
+"loop": 0,
+"name": &"TakeDamageLeft",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nkxek")
+}],
+"loop": 0,
+"name": &"TakeDamageRight",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nkxek")
+}],
+"loop": 0,
+"name": &"TakeDamgeUp",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nkxek")
+}],
+"loop": 0,
+"name": &"TnogueRight",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nkxek")
+}],
+"loop": 0,
+"name": &"TongueDown",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nkxek")
+}],
+"loop": 0,
+"name": &"TongueLeft",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nkxek")
+}],
+"loop": 0,
+"name": &"TongueUp",
 "speed": 5.0
 }]
 
@@ -28,7 +156,8 @@ health = 20
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1371369312]
 sprite_frames = SubResource("SpriteFrames_0t4wu")
-autoplay = "default"
+animation = &"IdleUp"
+autoplay = "IdleDown"
 
 [node name="Hurtbox" parent="." unique_id=1536462536 instance=ExtResource("2_ssfxk")]
 scale = Vector2(2.4402752, 2.4402752)
