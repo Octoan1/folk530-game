@@ -4,8 +4,12 @@ extends Entity
 @onready var camera: Camera2D = $Camera2D
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 
+@export var max_arrows: int = 3 ## The most arrows the player can hold.
+
 var step_left: bool = false
 var focus_entity: Entity
+var arrows: int = 0 ## Arrows the player currently has.
+var sword_ready: bool = true ## False after a swing, until the player moves.
 
 const PROJECTILE_SCENE: PackedScene = preload("res://Entities/Projectile/projectile.tscn")
 const PLAYER_ATTACK: AudioStreamWAV = preload("res://Assets/Sounds/SFX/PlayerAttack.wav")
@@ -15,6 +19,8 @@ const PLAYER_DEATH: AudioStreamWAV = preload("res://Assets/Sounds/SFX/PlayerDeat
 
 signal restart ## Emitted when the player wants the level to restart, such as dying
 signal reached_goal ## emitted when the player reaches the goal
+signal arrows_changed(current: int, maximum: int) ## Emitted whenever the arrow count changes, for a HUD to show.
+signal sword_ready_changed(is_ready: bool) ## Emitted when the sword is used or recharged.
 
 const DIRECTION_ANIMATIONS: Dictionary[Direction, String] = {
 	Direction.LEFT: "IdleLeft",
@@ -34,6 +40,9 @@ func _ready() -> void:
 	update_animation()
 	anim_player = $AnimationPlayer
 	anim_player.play("RESET")
+	arrows = max_arrows
+	arrows_changed.emit(arrows, max_arrows)
+	sword_ready_changed.emit(sword_ready)
 
 ## Handles input: validates a step, commits it, then advances the world.
 ## [param event] The input event received this frame.
@@ -105,6 +114,7 @@ func try_move(direction: Vector2i) -> void:
 	if path.is_empty():
 		# Turning toward a wall costs a turn. Pushing into it again doesn't.
 		if turned and not GridWorld.is_walkable(target_cell):
+			_restore_ammo()
 			UpdateManager.run_turn()
 		return
 
@@ -113,6 +123,7 @@ func try_move(direction: Vector2i) -> void:
 		health_component.heal_health(health_component.max_health)
 	
 	GridWorld.travel(self, path)
+	_restore_ammo()
 	slide_along(path, SPEED)
 	UpdateManager.run_turn()
 	
@@ -141,6 +152,9 @@ func try_move(direction: Vector2i) -> void:
 ## The player attacks according to their attack pattern
 ## If there is an [Entity] that [Entity] will run [member Entity.take_hit()]
 func try_attack() -> void:
+	if not sword_ready:
+		return
+	_set_sword_ready(false)
 	_set_animating(true)
 	AudioManager.play_sfx(PLAYER_ATTACK,randf_range(.8,1.0), .2)
 	var attack_cells: Array[Vector2i] = get_attack_cells()
@@ -157,7 +171,10 @@ func try_shoot() -> void:
 	var cell: Vector2i = grid_position + direction_vector
 	if not GridWorld.is_walkable(cell):
 		return
-
+	
+	if arrows <= 0:
+		return
+	_set_arrows(arrows - 1)
 	_set_animating(true)
 	_play_shoot_sprite()
 
@@ -254,3 +271,25 @@ func _on_tween_end() -> void:
 ## [return] True if the player is trying to act.
 func _is_action_event(event: InputEvent) -> bool:
 	return _get_direction(event) != Vector2i.ZERO or event.is_action_pressed("player_attack") or event.is_action_pressed("player_shoot")
+
+## Sets the arrow count, keeping it between 0 and the maximum.
+## [param value] The new arrow count.
+func _set_arrows(value: int) -> void:
+	var clamped: int = clampi(value, 0, max_arrows)
+	if clamped == arrows:
+		return
+	arrows = clamped
+	arrows_changed.emit(arrows, max_arrows)
+
+## Marks the sword as ready or spent.
+## [param value] True if the player can swing.
+func _set_sword_ready(value: bool) -> void:
+	if value == sword_ready:
+		return
+	sword_ready = value
+	sword_ready_changed.emit(sword_ready)
+
+## Gives back the sword and one arrow. Called whenever the player spends a turn moving or turning in place.
+func _restore_ammo() -> void:
+	_set_sword_ready(true)
+	_set_arrows(arrows + 1)
