@@ -8,12 +8,21 @@ var consumed_on_use: bool = true ## Whether the effect disappears after affectin
 var turns_alive: int = 0 ## Full turns that have passed since spawning.
 var skip_next_tick: bool = true ## The turn the effect spawned in doesn't count toward its lifetime.
 
-## Puts the effect on a cell and starts counting turns.
-## [param effect_cell] The cell to sit on.
-func setup(effect_cell: Vector2i) -> void:
-	cell = effect_cell
-	position = GridWorld.map.map_to_local(cell)
-	UpdateManager.turn_finished.connect(_on_turn_finished)
+## Works out which cell the effect is on from where it was placed, registers with GridWorld
+## and starts counting turns. Works for effects painted or placed in the editor, and for spawned ones.
+func _enter_tree() -> void:
+	cell = GridWorld.world_to_cell(global_position)
+	var existing: TileEffect = GridWorld.effects.get(cell, null)
+	if existing != null and existing != self and is_instance_valid(existing) and not existing.is_queued_for_deletion():
+		push_warning("%s: cell %s already has an effect (%s). Only one can sit on a cell." % [name, cell, existing.name])
+	GridWorld.effects[cell] = self
+	if not UpdateManager.turn_finished.is_connected(_on_turn_finished):
+		UpdateManager.turn_finished.connect(_on_turn_finished)
+
+## Snaps the effect to the middle of its cell, so rough placement in the editor is fine.
+## If a script extends this and defines _ready, it should call super() first.
+func _ready() -> void:
+	global_position = GridWorld.map.to_global(GridWorld.cell_to_world(cell))
 
 ## Applies the effect to an entity that entered the cell, if it affects that entity.
 ## [param entity] The entity that entered or was standing on the cell.
