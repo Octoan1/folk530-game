@@ -11,7 +11,7 @@
 [ext_resource type="Script" uid="uid://bvd6iasiknpgn" path="res://Entities/Player/health_ui.gd" id="7_owvpp"]
 [ext_resource type="Texture2D" uid="uid://dy2jj3lli71r6" path="res://Entities/Projectile/arrow-Sheet.png" id="7_x1y6q"]
 [ext_resource type="Script" uid="uid://d6huauaajlls" path="res://UI/arrow_ui.gd" id="8_ap3xn"]
-[ext_resource type="Texture2D" uid="uid://dprt8kdj8lerf" path="res://UI/Health/Heart.png" id="8_xr8lj"]
+[ext_resource type="Texture2D" uid="uid://eula0s62rk6l" path="res://Entities/Boss/heart.png" id="8_iplt1"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_80ryp"]
 atlas = ExtResource("3_5c2io")
@@ -569,17 +569,17 @@ script = ExtResource("7_owvpp")
 
 [node name="HeartUI" type="TextureRect" parent="PlayerUI/HealthHBox" unique_id=574715588]
 layout_mode = 2
-texture = ExtResource("8_xr8lj")
+texture = ExtResource("8_iplt1")
 stretch_mode = 2
 
 [node name="HeartUI2" type="TextureRect" parent="PlayerUI/HealthHBox" unique_id=842419158]
 layout_mode = 2
-texture = ExtResource("8_xr8lj")
+texture = ExtResource("8_iplt1")
 stretch_mode = 2
 
 [node name="HeartUI3" type="TextureRect" parent="PlayerUI/HealthHBox" unique_id=1694218864]
 layout_mode = 2
-texture = ExtResource("8_xr8lj")
+texture = ExtResource("8_iplt1")
 stretch_mode = 2
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=222711314]
