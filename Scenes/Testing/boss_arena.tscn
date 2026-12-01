@@ -9,6 +9,7 @@
 [ext_resource type="Resource" uid="uid://bcf1pc0dv3bn8" path="res://Data/BelchEntries/boss_belch_table.tres" id="6_efo56"]
 [ext_resource type="PackedScene" uid="uid://dexrbkkkyxvhe" path="res://Entities/Skeleton/Attack/TileAttack.tscn" id="6_nufay"]
 [ext_resource type="Resource" uid="uid://368y0ud5mhw8" path="res://Data/Attack Patterns/front_3.tres" id="6_wbd11"]
+[ext_resource type="PackedScene" uid="uid://ch2d03g37ld22" path="res://Components/Shockwave/shockwave.tscn" id="7_h5btt"]
 [ext_resource type="Script" uid="uid://beqdfr6m8q5yh" path="res://Scenes/Testing/tile_effect_test.gd" id="9_nufay"]
 [ext_resource type="PackedScene" uid="uid://b8ajbr0xmg7sx" path="res://Components/TileEffects/SleepGoo/sleep_goo.tscn" id="10_qulmt"]
 [ext_resource type="PackedScene" uid="uid://dyl8lsfw3cfdp" path="res://Components/TileEffects/DamageTile/damage_tile.tscn" id="11_ou7a0"]
@@ -36,10 +37,11 @@ tile_set = ExtResource("3_j4d6u")
 [node name="Boss" parent="." unique_id=1659660570 instance=ExtResource("4_etqm1")]
 position = Vector2(-43, -45)
 tongue_scene = ExtResource("5_wbd11")
-debug_attack = 1
+force_attack = true
 belch_table = ExtResource("6_efo56")
-targets_per_wave = 3
+targets_per_wave = 2
 lob_duration = 0.8
+shockwave_tile_scene = ExtResource("7_h5btt")
 attack_scene = ExtResource("6_nufay")
 
 [node name="Player" parent="." unique_id=605168488 instance=ExtResource("5_tp2yp")]
@@ -51,3 +53,63 @@ goo_scene = ExtResource("10_qulmt")
 damage_scene = ExtResource("11_ou7a0")
 pickup_scene = ExtResource("12_efo56")
 fly_scene = ExtResource("13_ou7a0")
+
+[node name="Marker2D" type="Marker2D" parent="." unique_id=684869878 groups=["boss_jump_boss"]]
+position = Vector2(54, 40)
+
+[node name="Marker2D2" type="Marker2D" parent="." unique_id=1537054345 groups=["boss_jump_boss"]]
+position = Vector2(40, 40)
+
+[node name="Marker2D3" type="Marker2D" parent="." unique_id=1161896853 groups=["boss_jump_boss"]]
+position = Vector2(54, 23)
+
+[node name="Marker2D4" type="Marker2D" parent="." unique_id=1566482750 groups=["boss_jump_boss"]]
+position = Vector2(40, 23)
+
+[node name="Marker2D5" type="Marker2D" parent="." unique_id=390787312 groups=["boss_jump_boss"]]
+position = Vector2(-41, 39)
+
+[node name="Marker2D6" type="Marker2D" parent="." unique_id=591322398 groups=["boss_jump_boss"]]
+position = Vector2(-55, 39)
+
+[node name="Marker2D7" type="Marker2D" parent="." unique_id=1093303055 groups=["boss_jump_boss"]]
+position = Vector2(-41, 22)
+
+[node name="Marker2D8" type="Marker2D" parent="." unique_id=619694208 groups=["boss_jump_boss"]]
+position = Vector2(-55, 22)
+
+[node name="Marker2D9" type="Marker2D" parent="." unique_id=541432070 groups=["boss_jump_boss"]]
+position = Vector2(56, -22)
+
+[node name="Marker2D10" type="Marker2D" parent="." unique_id=1731853654 groups=["boss_jump_boss"]]
+position = Vector2(42, -22)
+
+[node name="Marker2D11" type="Marker2D" parent="." unique_id=1791384322 groups=["boss_jump_boss"]]
+position = Vector2(56, -39)
+
+[node name="Marker2D12" type="Marker2D" parent="." unique_id=884170792 groups=["boss_jump_boss"]]
+position = Vector2(42, -39)
+
+[node name="Marker2D13" type="Marker2D" parent="." unique_id=583205909 groups=["boss_jump_boss"]]
+position = Vector2(-40, -21)
+
+[node name="Marker2D14" type="Marker2D" parent="." unique_id=1756359531 groups=["boss_jump_boss"]]
+position = Vector2(-54, -21)
+
+[node name="Marker2D15" type="Marker2D" parent="." unique_id=1425125419 groups=["boss_jump_boss"]]
+position = Vector2(-40, -38)
+
+[node name="Marker2D16" type="Marker2D" parent="." unique_id=320956426 groups=["boss_jump_boss"]]
+position = Vector2(-54, -38)
+
+[node name="Marker2D17" type="Marker2D" parent="." unique_id=1252920964 groups=["boss_jump_boss"]]
+position = Vector2(7, 8)
+
+[node name="Marker2D18" type="Marker2D" parent="." unique_id=37309565 groups=["boss_jump_boss"]]
+position = Vector2(-7, 8)
+
+[node name="Marker2D19" type="Marker2D" parent="." unique_id=1048543885 groups=["boss_jump_boss"]]
+position = Vector2(7, -9)
+
+[node name="Marker2D20" type="Marker2D" parent="." unique_id=746997867 groups=["boss_jump_boss"]]
+position = Vector2(-7, -9)

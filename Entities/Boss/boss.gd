@@ -6,6 +6,9 @@ enum State { IDLE, ATTACKING, RECOVERING }
 
 const MAX_TONGUE_LENGTH: int = 64 ## Safety cap so a map with no walls can't loop forever.
 const BELCH_WAVES: int = 3 ## How many waves one belch shoots.
+const JUMP_SPOT_GROUP: StringName = &"boss_jump_spot" ## The group the Marker2D landing spots belong to.
+
+@onready var body_sprite: Sprite2D = $Sprite2D
 
 @export var recovery_turns: int = 2 ## Turns the boss does nothing after an attack, giving the player a window to hit it.
 @export var tongue_scene: PackedScene ## The Tongue scene to spawn when the tongue attack fires.
@@ -25,6 +28,16 @@ const BELCH_WAVES: int = 3 ## How many waves one belch shoots.
 @export var lob_height: float = 24.0 ## How high the arcs peak, in pixels.
 @export var lob_duration: float = 0.45 ## How long each arc takes, in seconds.
 
+@export_group("Jump")
+@export var jump_candidates: int = 3 ## The jump picks randomly among this many spots nearest the player.
+@export var landing_tint: Color = Color(1.0, 0.8, 0.2) ## Color of the landing warning.
+@export var shockwave_tint: Color = Color(1.0, 0.5, 0.2) ## Color of the shockwave warning.
+@export var shockwave_tile_scene: PackedScene ## The damage tile scene for the shockwave. Its lifetime_turns must be 0.
+@export var landing_damage: int = 2 ## Damage to anything the boss lands on.
+@export var jump_duration: float = 0.6 ## Seconds the arc takes.
+@export var jump_height: float = 48.0 ## How high the sprite rises, in pixels.
+@export var max_shockwave_rings: int = 20 ## Safety cap on how far a shockwave spreads.
+
 var tongue_telegraph: Telegraph ## The warning shown for the pending tongue, or null.
 var tongue_direction: Vector2i = Vector2i.ZERO ## The direction of the pending tongue.
 var tongue_length: int = 0 ## How many cells long the pending tongue is.
@@ -35,6 +48,11 @@ var belch_plan: Dictionary[Vector2i, BelchEntry] = {} ## What each warned tile w
 var active_telegraphs: Array[Telegraph] = [] ## Every warning with arcs still on the way.
 var active_lobs: Array[Lob] = [] ## The arcs currently in the air.
 var lobs_in_flight: int = 0 ## How many arcs have not landed yet.
+
+var sprite_rest_y: float = 0.0 ## Where the sprite sits when it is on the ground.
+var jump_target: Vector2i = Vector2i.ZERO ## Top-left cell of the planned landing. Equal to grid_position means no jump.
+var jump_telegraph: Telegraph ## The warning shown on the landing tiles.
+var shockwaves: Array[Shockwave] = [] ## Shockwaves currently spreading.
 
 var state: State = State.IDLE ## What the boss is currently doing.
 var current_attack: AttackType = AttackType.JUMP ## The attack in progress, or the last one used.
@@ -56,6 +74,8 @@ func _ready() -> void:
 		rng.seed = rng_seed
 	else:
 		rng.randomize()
+	sprite_rest_y = body_sprite.position.y
+	UpdateManager.turn_finished.connect(_on_turn_finished)
 
 ## Runs one turn of whichever state the boss is in.
 func take_turn() -> void:
@@ -109,7 +129,7 @@ func _start_attack(type: AttackType) -> void:
 	state = State.ATTACKING
 	match type:
 		AttackType.JUMP:
-			attack_turns_left = 2
+			_start_jump()
 		AttackType.BELCH:
 			_start_belch()
 		AttackType.TONGUE:
@@ -121,6 +141,9 @@ func _start_attack(type: AttackType) -> void:
 func _advance_attack() -> bool:
 	attack_turns_left -= 1
 	match current_attack:
+		AttackType.JUMP:
+			if attack_turns_left <= 0:
+				_execute_jump()
 		AttackType.BELCH:
 			_advance_belch()
 		AttackType.TONGUE:
@@ -144,6 +167,12 @@ func die() -> void:
 		if is_instance_valid(lob):
 			lob.queue_free()
 	active_lobs.clear()
+	if jump_telegraph != null:
+		jump_telegraph.clear()
+		jump_telegraph = null
+	for wave: Shockwave in shockwaves:
+		wave.clear()
+	shockwaves.clear()
 	super()
 
 ## Picks a direction and length, then shows the warning. The tongue lands next turn.
@@ -371,3 +400,146 @@ func _draw_random_cells(pool: Array[Vector2i], count: int, chosen: Array[Vector2
 		var index: int = rng.randi_range(0, available.size() - 1)
 		chosen.append(available[index])
 		available.remove_at(index)
+
+## Picks the landing spot and warns about it. The jump happens next turn.
+func _start_jump() -> void:
+	attack_turns_left = 1
+	jump_target = _pick_landing_cell()
+	_set_pose("JumpPrep")
+	if jump_target != grid_position:
+		jump_telegraph = show_telegraph(get_footprint_at(jump_target), null, landing_tint)
+
+## Chooses a jump spot among the nearest to the player.
+## [return] The top-left landing cell, or grid_position if no spot is usable.
+func _pick_landing_cell() -> Vector2i:
+	var player_cell: Vector2i = grid_position
+	if is_instance_valid(GridWorld.player):
+		player_cell = GridWorld.player.grid_position
+
+	var options: Array[Vector2i] = []
+	for node: Node in get_tree().get_nodes_in_group(JUMP_SPOT_GROUP):
+		var marker: Marker2D = node as Marker2D
+		if marker == null:
+			continue
+		var cell: Vector2i = position_to_cell(marker.global_position)
+		if cell == grid_position or not _is_landing_valid(cell):
+			continue
+		options.append(cell)
+	if options.is_empty():
+		return grid_position
+
+	options.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		return _jump_distance(a, player_cell) < _jump_distance(b, player_cell))
+	var pool: int = mini(jump_candidates, options.size())
+	return options[rng.randi_range(0, pool - 1)]
+
+## Returns whether every tile of the footprint would have ground at the given landing cell.
+## [param cell] The top-left landing cell.
+## [return] True if the whole footprint is walkable.
+func _is_landing_valid(cell: Vector2i) -> bool:
+	for covered: Vector2i in get_footprint_at(cell):
+		if not GridWorld.is_walkable(covered):
+			return false
+	return true
+
+## Measures how far a landing spot is from the player.
+## [param cell] The top-left landing cell.
+## [param player_cell] Where the player is.
+## [return] Manhattan distance from the middle of the landing area to the player.
+func _jump_distance(cell: Vector2i, player_cell: Vector2i) -> int:
+	var middle: Vector2i = cell + size / 2
+	return absi(middle.x - player_cell.x) + absi(middle.y - player_cell.y)
+
+## Starts the arc toward the warned spot. The landing resolves when the arc ends.
+func _execute_jump() -> void:
+	if jump_target == grid_position:
+		_set_pose("Idle")
+		return
+	var start_position: Vector2 = position
+	var end_position: Vector2 = cell_to_position(jump_target)
+	_set_animating(true)
+	_set_pose("Jump")
+	var tween: Tween = create_tween()
+	tween.tween_method(_set_jump_progress.bind(start_position, end_position), 0.0, 1.0, jump_duration)
+	tween.tween_callback(_on_jump_landed)
+
+## Places the boss along the jump, sliding on the ground while only the sprite arcs.
+## [param t] How far through the jump it is, from 0 to 1.
+## [param start_position] Where the jump began.
+## [param end_position] Where it ends.
+func _set_jump_progress(t: float, start_position: Vector2, end_position: Vector2) -> void:
+	position = start_position.lerp(end_position, t)
+	body_sprite.position.y = sprite_rest_y - 4.0 * jump_height * t * (1.0 - t)
+
+## Lands: clears whoever is in the way, takes the new cells and starts the shockwave.
+func _on_jump_landed() -> void:
+	body_sprite.position.y = sprite_rest_y
+	_displace_landing_blockers(jump_target)
+	GridWorld.move_entity(self, jump_target)
+	position = cell_to_position(grid_position)
+	if jump_telegraph != null:
+		jump_telegraph.clear()
+		jump_telegraph = null
+	_set_pose("Idle")
+	_start_shockwave()
+	_set_animating(false)
+
+## Hurts and shoves away everything standing where the boss is about to land.
+## [param landing] The top-left landing cell.
+func _displace_landing_blockers(landing: Vector2i) -> void:
+	var cells: Array[Vector2i] = get_footprint_at(landing)
+	for blocker: Entity in GridWorld.get_entities_in(cells):
+		if blocker == self or not blocker.occupies_cell:
+			continue
+		if blocker is Player or blocker is Enemy:
+			blocker.take_hit(landing_damage)
+		if not is_instance_valid(blocker) or blocker.is_queued_for_deletion():
+			continue
+		var free_cell: Vector2i = GridWorld.find_nearest_free_cell(blocker.grid_position, cells)
+		if free_cell == GridWorld.NO_CELL:
+			blocker.die()
+			continue
+		var shove_path: Array[Vector2i] = [free_cell]
+		GridWorld.travel(blocker, shove_path)
+		blocker.slide_along(shove_path, 0.12)
+
+## Creates a shockwave around the boss's new position and warns about its first ring.
+func _start_shockwave() -> void:
+	assert(shockwave_tile_scene != null, "%s has no shockwave_tile_scene assigned" % name)
+	var wave: Shockwave = Shockwave.new()
+	wave.origin = grid_position
+	wave.size = size
+	wave.phase = rng.randi_range(0, 1)
+	wave.ring = 1
+	wave.telegraph = show_telegraph(wave.get_ring_cells(1, true), null, shockwave_tint)
+	shockwaves.append(wave)
+
+## Moves every shockwave forward one ring after each world turn.
+func _on_turn_finished() -> void:
+	for wave: Shockwave in shockwaves.duplicate():
+		_advance_shockwave(wave)
+		if wave.finished and wave.live_tiles.is_empty() and wave.telegraph == null:
+			shockwaves.erase(wave)
+
+## Turns the warned ring into damage tiles, removes the old ones, and warns about the next ring.
+## [param wave] The shockwave to advance.
+func _advance_shockwave(wave: Shockwave) -> void:
+	wave.clear_tiles()
+	if wave.finished:
+		return
+
+	if wave.telegraph != null:
+		var cells: Array[Vector2i] = wave.telegraph.cells.duplicate()
+		wave.telegraph.clear()
+		wave.telegraph = null
+		for cell: Vector2i in cells:
+			var tile: TileEffect = GridWorld.add_effect(shockwave_tile_scene, cell, true)
+			if tile != null:
+				wave.live_tiles.append(tile)
+
+	var next_ring: int = wave.ring + 1
+	if next_ring > max_shockwave_rings or wave.get_ring_cells(next_ring, false).is_empty():
+		wave.finished = true
+		return
+	wave.ring = next_ring
+	wave.telegraph = show_telegraph(wave.get_ring_cells(next_ring, true), null, shockwave_tint)

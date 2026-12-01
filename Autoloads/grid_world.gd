@@ -1,6 +1,7 @@
 extends Node
 
 const SEARCH_DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT] ## The four ways a step can go.
+const NO_CELL: Vector2i = Vector2i(-99999, -99999) ## Returned when a search finds nothing.
 
 var map: TileMapLayer
 var wall_map: TileMapLayer
@@ -286,3 +287,26 @@ func spawn_entity(scene: PackedScene, cell: Vector2i, parent: Node) -> Entity:
 func has_effect(cell: Vector2i) -> bool:
 	var effect: TileEffect = effects.get(cell, null)
 	return effect != null and is_instance_valid(effect) and not effect.is_queued_for_deletion()
+
+## Finds the closest cell, by walking distance, that something could stand on.
+## [param origin] The cell to search outward from.
+## [param excluded] Cells that don't count, such as the area being cleared.
+## [param max_nodes] Cap on how many cells the search will look at.
+## [return] The cell, or NO_CELL if there is none nearby.
+func find_nearest_free_cell(origin: Vector2i, excluded: Array[Vector2i], max_nodes: int = 200) -> Vector2i:
+	var seen: Dictionary[Vector2i, bool] = {}
+	seen[origin] = true
+	var queue: Array[Vector2i] = [origin]
+	var head: int = 0
+	while head < queue.size() and queue.size() < max_nodes:
+		var current: Vector2i = queue[head]
+		head += 1
+		if can_enter(current) and not excluded.has(current):
+			return current
+		for direction: Vector2i in SEARCH_DIRECTIONS:
+			var next_cell: Vector2i = current + direction
+			if seen.has(next_cell) or not is_walkable(next_cell):
+				continue
+			seen[next_cell] = true
+			queue.append(next_cell)
+	return NO_CELL
