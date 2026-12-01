@@ -190,9 +190,8 @@ func add_effect(scene: PackedScene, cell: Vector2i, replace_existing: bool = fal
 		var old: TileEffect = effects[cell]
 		old.queue_free()
 	var effect: TileEffect = scene.instantiate() as TileEffect
+	effect.position = map.map_to_local(cell)
 	map.add_child(effect)
-	effect.setup(cell)
-	effects[cell] = effect
 	var occupant: Entity = get_entity_at(cell)
 	if occupant != null:
 		effect.trigger(occupant)
