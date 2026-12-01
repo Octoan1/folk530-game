@@ -333,7 +333,11 @@ func _choose_belch_cells() -> Array[Vector2i]:
 	var player_cell: Vector2i = center
 	if is_instance_valid(GridWorld.player):
 		player_cell = GridWorld.player.grid_position
-
+	
+	var reserved: Array[Vector2i] = []
+	for telegraph: Telegraph in active_telegraphs:
+		reserved.append_array(telegraph.cells)
+	
 	var candidates: Array[Vector2i] = []
 	var near_player: Array[Vector2i] = []
 	for x: int in range(center.x - belch_range, center.x + belch_range + 1):
@@ -342,6 +346,8 @@ func _choose_belch_cells() -> Array[Vector2i]:
 			if footprint.has(cell) or not GridWorld.is_walkable(cell):
 				continue
 			if GridWorld.is_occupied(cell) and cell != player_cell:
+				continue
+			if GridWorld.has_effect(cell) or reserved.has(cell):
 				continue
 			candidates.append(cell)
 			if maxi(absi(cell.x - player_cell.x), absi(cell.y - player_cell.y)) <= 1:

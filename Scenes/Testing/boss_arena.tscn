@@ -39,7 +39,7 @@ tongue_scene = ExtResource("5_wbd11")
 debug_attack = 1
 belch_table = ExtResource("6_efo56")
 targets_per_wave = 3
-lob_duration = 1.0
+lob_duration = 0.8
 attack_scene = ExtResource("6_nufay")
 
 [node name="Player" parent="." unique_id=605168488 instance=ExtResource("5_tp2yp")]

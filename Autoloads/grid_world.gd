@@ -174,16 +174,19 @@ func get_entities_in(cells: Array[Vector2i]) -> Array[Entity]:
 			found.append(loose)
 	return found
 
-## Creates an effect on a cell, replacing any effect already there.
+## Creates an effect on a cell. By default it refuses if the cell already has an effect.
 ## If someone is standing on the cell, the effect triggers on them straight away.
 ## [param scene] The effect scene to spawn.
 ## [param cell] The cell to put it on.
-## [return] The new effect, or null if the cell has no ground.
-func add_effect(scene: PackedScene, cell: Vector2i) -> TileEffect:
+## [param replace_existing] If true, an effect already on the cell is removed to make room.
+## [return] The new effect, or null if the cell has no ground or is taken.
+func add_effect(scene: PackedScene, cell: Vector2i, replace_existing: bool = false) -> TileEffect:
 	if not is_walkable(cell):
 		return null
-	var old: TileEffect = effects.get(cell, null)
-	if old != null and is_instance_valid(old):
+	if has_effect(cell):
+		if not replace_existing:
+			return null
+		var old: TileEffect = effects[cell]
 		old.queue_free()
 	var effect: TileEffect = scene.instantiate() as TileEffect
 	map.add_child(effect)
@@ -275,3 +278,11 @@ func spawn_entity(scene: PackedScene, cell: Vector2i, parent: Node) -> Entity:
 	entity.position = cell_to_world(cell)
 	parent.add_child(entity)
 	return entity
+
+## Returns whether a live tile effect is lying on the given cell.
+## An effect that is about to be removed doesn't count.
+## [param cell] The cell to check.
+## [return] True if the cell has an effect.
+func has_effect(cell: Vector2i) -> bool:
+	var effect: TileEffect = effects.get(cell, null)
+	return effect != null and is_instance_valid(effect) and not effect.is_queued_for_deletion()
