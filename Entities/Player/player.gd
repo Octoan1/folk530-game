@@ -118,7 +118,7 @@ func try_move(direction: Vector2i) -> void:
 	
 	if path.size() > 2:
 		sprite.play("Slide")
-		await active_tween.finished
+		await slide_finished
 		update_animation()
 	else:
 		if facing == Direction.DOWN:
@@ -133,8 +133,8 @@ func try_move(direction: Vector2i) -> void:
 
 	
 	if GridWorld.is_goal(path.back()):
-		if active_tween.is_running():
-			await active_tween.finished
+		if is_animating:
+			await slide_finished
 		if not health_component.is_dead:
 			reached_goal.emit()
 
@@ -234,17 +234,20 @@ func _on_animated_sprite_2d_animation_finished() -> void:
 		update_animation()
 	
 func slide_along(path: Array[Vector2i], step_duration: float) -> void:
-	AudioManager.play_sfx(SNOW_WALK,randf_range(.4,.8))
+	AudioManager.play_sfx(SNOW_WALK, randf_range(.4, .8))
 	super(path, step_duration)
-	sprite.play("Slide")
+	if path.size() > 2:
+		sprite.play("Slide")
 	#RepeatingIceSlideSound
 	AudioManager.IceSlide.play()
 	get_tree().create_timer(step_duration).timeout
 	AudioManager.IceSlide.stop()
 
+## Returns to the idle pose when a slide ends, no matter what started it.
 func _on_tween_end() -> void:
-	_update_interactable()
 	super()
+	if sprite.animation == "Slide":
+		update_animation()
 
 ## Returns whether an input event is a move, attack or shot, which are the things that cost a turn.
 ## [param event] The input event to check.

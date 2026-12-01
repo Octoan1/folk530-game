@@ -13,6 +13,8 @@ const DIRECTION_VECTORS: Dictionary[Direction, Vector2i] = {
 	Direction.DOWN: Vector2i(0, 1)
 }
 
+signal slide_finished ## Emitted whenever the entity's current slide animation ends, even if it replaced an earlier one.
+
 var anim_player: AnimationPlayer
 
 @export var size: Vector2i = Vector2i.ONE ## How many cells wide and tall the entity is. grid_position is its top-left cell.
@@ -92,9 +94,10 @@ func slide_along(path: Array[Vector2i], step_duration: float) -> void:
 	if not active_tween.finished.is_connected(_on_tween_end):
 		active_tween.finished.connect(_on_tween_end)
 
-## Updates the entity's animation status.
+## Updates the entity's animation status and tells anyone waiting on the slide.
 func _on_tween_end() -> void:
 	_set_animating(false)
+	slide_finished.emit()
 
 ## Updates the animation of the entity
 func update_animation() -> void:

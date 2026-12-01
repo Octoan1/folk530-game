@@ -54,62 +54,62 @@ damage_scene = ExtResource("11_ou7a0")
 pickup_scene = ExtResource("12_efo56")
 fly_scene = ExtResource("13_ou7a0")
 
-[node name="Marker2D" type="Marker2D" parent="." unique_id=684869878 groups=["boss_jump_boss"]]
+[node name="Marker2D" type="Marker2D" parent="." unique_id=684869878 groups=["boss_jump_spot"]]
 position = Vector2(54, 40)
 
-[node name="Marker2D2" type="Marker2D" parent="." unique_id=1537054345 groups=["boss_jump_boss"]]
+[node name="Marker2D2" type="Marker2D" parent="." unique_id=1537054345 groups=["boss_jump_spot"]]
 position = Vector2(40, 40)
 
-[node name="Marker2D3" type="Marker2D" parent="." unique_id=1161896853 groups=["boss_jump_boss"]]
+[node name="Marker2D3" type="Marker2D" parent="." unique_id=1161896853 groups=["boss_jump_spot"]]
 position = Vector2(54, 23)
 
-[node name="Marker2D4" type="Marker2D" parent="." unique_id=1566482750 groups=["boss_jump_boss"]]
+[node name="Marker2D4" type="Marker2D" parent="." unique_id=1566482750 groups=["boss_jump_spot"]]
 position = Vector2(40, 23)
 
-[node name="Marker2D5" type="Marker2D" parent="." unique_id=390787312 groups=["boss_jump_boss"]]
+[node name="Marker2D5" type="Marker2D" parent="." unique_id=390787312 groups=["boss_jump_spot"]]
 position = Vector2(-41, 39)
 
-[node name="Marker2D6" type="Marker2D" parent="." unique_id=591322398 groups=["boss_jump_boss"]]
+[node name="Marker2D6" type="Marker2D" parent="." unique_id=591322398 groups=["boss_jump_spot"]]
 position = Vector2(-55, 39)
 
-[node name="Marker2D7" type="Marker2D" parent="." unique_id=1093303055 groups=["boss_jump_boss"]]
+[node name="Marker2D7" type="Marker2D" parent="." unique_id=1093303055 groups=["boss_jump_spot"]]
 position = Vector2(-41, 22)
 
-[node name="Marker2D8" type="Marker2D" parent="." unique_id=619694208 groups=["boss_jump_boss"]]
+[node name="Marker2D8" type="Marker2D" parent="." unique_id=619694208 groups=["boss_jump_spot"]]
 position = Vector2(-55, 22)
 
-[node name="Marker2D9" type="Marker2D" parent="." unique_id=541432070 groups=["boss_jump_boss"]]
+[node name="Marker2D9" type="Marker2D" parent="." unique_id=541432070 groups=["boss_jump_spot"]]
 position = Vector2(56, -22)
 
-[node name="Marker2D10" type="Marker2D" parent="." unique_id=1731853654 groups=["boss_jump_boss"]]
+[node name="Marker2D10" type="Marker2D" parent="." unique_id=1731853654 groups=["boss_jump_spot"]]
 position = Vector2(42, -22)
 
-[node name="Marker2D11" type="Marker2D" parent="." unique_id=1791384322 groups=["boss_jump_boss"]]
+[node name="Marker2D11" type="Marker2D" parent="." unique_id=1791384322 groups=["boss_jump_spot"]]
 position = Vector2(56, -39)
 
-[node name="Marker2D12" type="Marker2D" parent="." unique_id=884170792 groups=["boss_jump_boss"]]
+[node name="Marker2D12" type="Marker2D" parent="." unique_id=884170792 groups=["boss_jump_spot"]]
 position = Vector2(42, -39)
 
-[node name="Marker2D13" type="Marker2D" parent="." unique_id=583205909 groups=["boss_jump_boss"]]
+[node name="Marker2D13" type="Marker2D" parent="." unique_id=583205909 groups=["boss_jump_spot"]]
 position = Vector2(-40, -21)
 
-[node name="Marker2D14" type="Marker2D" parent="." unique_id=1756359531 groups=["boss_jump_boss"]]
+[node name="Marker2D14" type="Marker2D" parent="." unique_id=1756359531 groups=["boss_jump_spot"]]
 position = Vector2(-54, -21)
 
-[node name="Marker2D15" type="Marker2D" parent="." unique_id=1425125419 groups=["boss_jump_boss"]]
+[node name="Marker2D15" type="Marker2D" parent="." unique_id=1425125419 groups=["boss_jump_spot"]]
 position = Vector2(-40, -38)
 
-[node name="Marker2D16" type="Marker2D" parent="." unique_id=320956426 groups=["boss_jump_boss"]]
+[node name="Marker2D16" type="Marker2D" parent="." unique_id=320956426 groups=["boss_jump_spot"]]
 position = Vector2(-54, -38)
 
-[node name="Marker2D17" type="Marker2D" parent="." unique_id=1252920964 groups=["boss_jump_boss"]]
+[node name="Marker2D17" type="Marker2D" parent="." unique_id=1252920964 groups=["boss_jump_spot"]]
 position = Vector2(7, 8)
 
-[node name="Marker2D18" type="Marker2D" parent="." unique_id=37309565 groups=["boss_jump_boss"]]
+[node name="Marker2D18" type="Marker2D" parent="." unique_id=37309565 groups=["boss_jump_spot"]]
 position = Vector2(-7, 8)
 
-[node name="Marker2D19" type="Marker2D" parent="." unique_id=1048543885 groups=["boss_jump_boss"]]
+[node name="Marker2D19" type="Marker2D" parent="." unique_id=1048543885 groups=["boss_jump_spot"]]
 position = Vector2(7, -9)
 
-[node name="Marker2D20" type="Marker2D" parent="." unique_id=746997867 groups=["boss_jump_boss"]]
+[node name="Marker2D20" type="Marker2D" parent="." unique_id=746997867 groups=["boss_jump_spot"]]
 position = Vector2(-7, -9)
