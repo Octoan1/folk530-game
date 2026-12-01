@@ -2,7 +2,13 @@ extends Node
 
 const SEARCH_DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT] ## The four ways a step can go.
 const NO_CELL: Vector2i = Vector2i(-99999, -99999) ## Returned when a search finds nothing.
+const CHECKPOINT_SOURCE_ID: int = 5 ## TileSet source holding the checkpoint art.
+const CHECKPOINT_UNLIT_ATLAS: Vector2i = Vector2i(4, 4) ## The unlit checkpoint tile.
+const CHECKPOINT_LIT_ATLAS: Vector2i = Vector2i(4, 3) ## The lit, animated checkpoint tile.
 
+signal entity_entered_cell(entity: Entity, cell: Vector2i) ## Emitted for every cell an entity passes through in travel(), in order.
+
+var checkpoint_cells: Array[Vector2i] = [] ## Every checkpoint cell in the level, found when it loads.
 var map: TileMapLayer
 var wall_map: TileMapLayer
 var occupants: Dictionary[Vector2i, Entity] = {}
@@ -25,6 +31,7 @@ func clear() -> void:
 	occupants.clear()
 	effects.clear()
 	loose_entities.clear()
+	checkpoint_cells.clear()
 
 ## Converts a grid coordinate into the world position of that tile's center.
 ## [param cell] The grid coordinate to convert.
@@ -96,11 +103,45 @@ func remove_entity(entity: Entity) -> void:
 func is_ice(cell: Vector2i) -> bool:
 	return _check_custom_data(cell, "is_ice")
 
-## Returns whether the ground at the given cell is a checkpoint.
+## Returns whether the given cell is a checkpoint.
 ## [param cell] The grid coordinate to test.
-## [return] True if the cell has a ground tile marked as checkpoint.
+## [return] True if the cell was found to be a checkpoint when the level loaded.
 func is_checkpoint(cell: Vector2i) -> bool:
-	return _check_custom_data(cell, "is_checkpoint")
+	return checkpoint_cells.has(cell)
+
+## Finds every checkpoint in the level and shows them all as unlit.
+## Call this once the level's tiles are loaded.
+func setup_checkpoints() -> void:
+	checkpoint_cells.clear()
+	for cell: Vector2i in map.get_used_cells():
+		if _check_custom_data(cell, "is_checkpoint") or _has_checkpoint_art(cell):
+			checkpoint_cells.append(cell)
+	light_checkpoint(NO_CELL)
+
+## Lights one checkpoint and puts every other checkpoint back to unlit.
+## [param active_cell] The checkpoint to light. NO_CELL lights none.
+func light_checkpoint(active_cell: Vector2i) -> void:
+	for cell: Vector2i in checkpoint_cells:
+		_set_checkpoint_art(cell, cell == active_cell)
+
+## Returns whether a cell shows the lit or unlit checkpoint tile.
+## [param cell] The cell to check.
+## [return] True if it uses either checkpoint tile.
+func _has_checkpoint_art(cell: Vector2i) -> bool:
+	if map.get_cell_source_id(cell) != CHECKPOINT_SOURCE_ID:
+		return false
+	var atlas: Vector2i = map.get_cell_atlas_coords(cell)
+	return atlas == CHECKPOINT_LIT_ATLAS or atlas == CHECKPOINT_UNLIT_ATLAS
+
+## Swaps a checkpoint cell between the lit and unlit tile.
+## Checkpoints drawn with any other art are left alone.
+## [param cell] The checkpoint cell.
+## [param lit] True for the lit tile, false for the unlit one.
+func _set_checkpoint_art(cell: Vector2i, lit: bool) -> void:
+	if not _has_checkpoint_art(cell):
+		return
+	var atlas: Vector2i = CHECKPOINT_LIT_ATLAS if lit else CHECKPOINT_UNLIT_ATLAS
+	map.set_cell(cell, CHECKPOINT_SOURCE_ID, atlas)
 
 ## Returns whether the ground at the given cell is a goal.
 ## [param cell] The grid coordinate to test.
@@ -208,6 +249,9 @@ func travel(entity: Entity, path: Array[Vector2i]) -> void:
 	var triggered: Array[TileEffect] = []
 	for step: Vector2i in path:
 		for covered: Vector2i in entity.get_footprint_at(step):
+			entity_entered_cell.emit(entity, covered)
+			if not is_instance_valid(entity) or entity.is_queued_for_deletion():
+				return
 			var effect: TileEffect = effects.get(covered, null)
 			if effect == null or triggered.has(effect):
 				continue

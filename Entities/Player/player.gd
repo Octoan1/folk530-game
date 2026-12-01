@@ -124,6 +124,7 @@ func try_move(direction: Vector2i) -> void:
 
 	if GridWorld.is_checkpoint(path.back()):
 		CheckpointManager.set_checkpoint(path.back())
+		GridWorld.light_checkpoint(path.back())
 		health_component.heal_health(health_component.max_health)
 	
 	GridWorld.travel(self, path)

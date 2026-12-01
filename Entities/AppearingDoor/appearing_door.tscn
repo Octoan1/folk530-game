@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://bcqq10218w3j1"]
+
+[ext_resource type="Script" uid="uid://dclm0tup7ohfe" path="res://Entities/AppearingDoor/appearing_door.gd" id="1_fr4gy"]
+[ext_resource type="Texture2D" uid="uid://cpsj16m3jbqx7" path="res://Assets/Terrain/tileset.png" id="1_kafab"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0t4wu"]
+atlas = ExtResource("1_kafab")
+region = Rect2(64, 96, 16, 16)
+
+[node name="AppearingDoor" type="Node2D" unique_id=1942106818]
+script = ExtResource("1_fr4gy")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1403670429]
+texture = SubResource("AtlasTexture_0t4wu")

@@ -35,6 +35,7 @@ func update_animation() -> void:
 	rotation = Vector2(direction_vector).angle()
 
 ## Moves the projectile forward, ending its flight at a wall or at the first entity.
+## An entity blocking the path is hit directly, so the hit doesn't depend on physics timing.
 func take_turn() -> void:
 	if just_spawned:
 		just_spawned = false
@@ -45,6 +46,7 @@ func take_turn() -> void:
 	var path: Array[Vector2i] = []
 	var current: Vector2i = grid_position
 	var blocked: bool = false
+	var blocker: Entity = null
 
 	for _step: int in range(cells_per_turn):
 		var next_cell: Vector2i = current + direction_vector
@@ -54,12 +56,16 @@ func take_turn() -> void:
 		path.append(next_cell)
 		current = next_cell
 		if GridWorld.is_occupied(next_cell):
+			blocker = GridWorld.get_entity_at(next_cell)
 			blocked = true
 			break
 
 	if not path.is_empty():
 		grid_position = path.back()
 		slide_along(path, step_duration)
+	if blocker != null and blocker.is_killable and not has_hit:
+		has_hit = true
+		blocker.take_hit(damage)
 	if blocked:
 		_despawn()
 

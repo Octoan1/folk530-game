@@ -586,6 +586,7 @@ func _execute_jump() -> void:
 	var start_position: Vector2 = position
 	var end_position: Vector2 = cell_to_position(jump_target)
 	_set_animating(true)
+	GridWorld.remove_entity(self)
 	_set_pose("InAir")
 	jump_tween = create_tween()
 	jump_tween.tween_method(_set_jump_progress.bind(start_position, end_position), 0.0, 1.0, jump_duration)
