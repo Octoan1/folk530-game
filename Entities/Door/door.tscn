@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://4gcmjo3sl268"]
+
+[ext_resource type="Script" uid="uid://dyju3ny4e2tx6" path="res://Entities/Door/door.gd" id="1_iwerq"]
+[ext_resource type="Texture2D" uid="uid://c8etu11n77b5v" path="res://Assets/Objects/Interior.png" id="2_mjeyv"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0t4wu"]
+atlas = ExtResource("2_mjeyv")
+region = Rect2(144, 16, 16, 24)
+
+[node name="Door" type="Node2D" unique_id=274219408]
+script = ExtResource("1_iwerq")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=18238917]
+texture = SubResource("AtlasTexture_0t4wu")
