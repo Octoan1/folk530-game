@@ -1,5 +1,8 @@
 extends Node
 
+@onready var game_started: bool = false
+@export var main_menu: Node
+
 @onready var black_fade: BlackFade = $BlackFade
 @onready var level_container: Node = $LevelContainer
 
@@ -11,10 +14,13 @@ var current_index: int = 0
 var is_transitioning: bool = false
 
 func _ready() -> void:
-	load_level(start_index, 0.0)
 	UiManager.pause_restart_UI.connect(restart_level)
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if !game_started:
+		game_started = true
+		load_level(start_index, 0.0)
+		main_menu.queue_free()
 	if event.is_action_pressed("level_restart") and not UiManager.is_dialog_open:
 		restart_level()
 	
