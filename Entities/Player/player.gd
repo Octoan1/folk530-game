@@ -47,6 +47,7 @@ func _ready() -> void:
 	arrows_changed.emit(arrows, max_arrows)
 	sword_ready_changed.emit(sword_ready)
 	health_component.health_changed.connect(_emit_health)
+	$PlayerUI.show()
 
 ## Handles input: validates a step, commits it, then advances the world.
 ## [param event] The input event received this frame.

@@ -2,8 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bttj0vs1yqpdc" path="res://Components/level.gd" id="1_yom6g"]
 [ext_resource type="TileSet" uid="uid://c01s0xnf4gmg5" path="res://Data/TileSets/test_tile_set.tres" id="2_evvlx"]
-[ext_resource type="PackedScene" uid="uid://b6enjovf3vwl8" path="res://Entities/Rocks/Breakable Rock/breakable_rock.tscn" id="3_f6tfk"]
-[ext_resource type="PackedScene" uid="uid://bpvqntfbtepja" path="res://Entities/Rocks/Movable Rock/movable_rock.tscn" id="4_32yp0"]
+[ext_resource type="TileSet" uid="uid://csl2mysee65vv" path="res://Data/TileSets/entity_set.tres" id="3_rlump"]
 [ext_resource type="PackedScene" uid="uid://pw47f5bomorg" path="res://Entities/Skeleton/skeleton.tscn" id="5_sos87"]
 [ext_resource type="PackedScene" uid="uid://vv40gfq7vlvh" path="res://Entities/Player/player.tscn" id="6_qsoc6"]
 [ext_resource type="PackedScene" uid="uid://dexrbkkkyxvhe" path="res://Entities/Skeleton/Attack/TileAttack.tscn" id="6_scca2"]
@@ -11,13 +10,6 @@
 [ext_resource type="PackedScene" uid="uid://c5rvjj5xhh2ch" path="res://Entities/Raven/raven.tscn" id="8_fsic1"]
 [ext_resource type="Resource" uid="uid://368y0ud5mhw8" path="res://Data/Attack Patterns/front_3.tres" id="8_rlump"]
 [ext_resource type="Script" uid="uid://b0xvcvwjdvcd2" path="res://Components/dialog_data.gd" id="12_0btjc"]
-
-[sub_resource type="TileSetScenesCollectionSource" id="TileSetScenesCollectionSource_mqm71"]
-scenes/1/scene = ExtResource("3_f6tfk")
-scenes/2/scene = ExtResource("4_32yp0")
-
-[sub_resource type="TileSet" id="TileSet_ncn0m"]
-sources/0 = SubResource("TileSetScenesCollectionSource_mqm71")
 
 [sub_resource type="LabelSettings" id="LabelSettings_61hl2"]
 font = ExtResource("8_f5bqe")
@@ -36,6 +28,11 @@ speaker = "Ronny"
 lines = PackedStringArray("Go forward, use your swrod to slay the Hunding clan", "Watch out, they\'ll attack if you step in front of them.")
 metadata/_custom_type_script = "uid://b0xvcvwjdvcd2"
 
+[sub_resource type="Resource" id="Resource_ip0q4"]
+script = ExtResource("12_0btjc")
+lines = PackedStringArray("There are some unique tiles ahead. Goo, fire, and hearts.", "Fire damages you when you walk on it. But picking up a heart heals you.", "The goo freezes you for one turn. Be careful not to get stuck.")
+metadata/_custom_type_script = "uid://b0xvcvwjdvcd2"
+
 [node name="TestMap" type="Node2D" unique_id=1270691615 node_paths=PackedStringArray("map", "wall_map", "player")]
 script = ExtResource("1_yom6g")
 map = NodePath("FloorLayer")
@@ -52,8 +49,8 @@ tile_map_data = PackedByteArray("AAAMAAEABQACAAIAAAAMAAIABQACAAIAAAAMAAMABQACAAI
 tile_set = ExtResource("2_evvlx")
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=934940415]
-tile_map_data = PackedByteArray("AAAEAAMAAAAAAAAAAQAFAAMAAAAAAAAAAQAGAAMAAAAAAAAAAQAHAAMAAAAAAAAAAQAEAAUAAAAAAAAAAgAGAAUAAAAAAAAAAgATAAAAAAAAAAAAAQAUAAAAAAAAAAAAAQAVAAAAAAAAAAAAAQAWAAAAAAAAAAAAAQAEAAcAAAAAAAAAAgAFAAcAAAAAAAAAAgAKAAMAAAAAAAAAAgAKAAQAAAAAAAAAAgAKAAUAAAAAAAAAAgAKAAYAAAAAAAAAAgAKAAcAAAAAAAAAAgAtAP7/AAAAAAAAAgAqAAgAAAAAAAAAAgAmAAUAAAAAAAAAAgAlAAIAAAAAAAAAAgAkAAYAAAAAAAAAAgAwAP//AAAAAAAAAgAyAAAAAAAAAAAAAgBdAAUAAAAAAAAAAQBdAAQAAAAAAAAAAQA=")
-tile_set = SubResource("TileSet_ncn0m")
+tile_map_data = PackedByteArray("AAAEAAMAAAAAAAAAAQAFAAMAAAAAAAAAAQAGAAMAAAAAAAAAAQAHAAMAAAAAAAAAAQAEAAUAAAAAAAAAAgAGAAUAAAAAAAAAAgATAAAAAAAAAAAAAQAUAAAAAAAAAAAAAQAVAAAAAAAAAAAAAQAWAAAAAAAAAAAAAQAEAAcAAAAAAAAAAgAFAAcAAAAAAAAAAgAKAAMAAAAAAAAAAgAKAAQAAAAAAAAAAgAKAAUAAAAAAAAAAgAKAAYAAAAAAAAAAgAKAAcAAAAAAAAAAgAtAP7/AAAAAAAAAgAqAAgAAAAAAAAAAgAmAAUAAAAAAAAAAgAlAAIAAAAAAAAAAgAkAAYAAAAAAAAAAgAwAP//AAAAAAAAAgAyAAAAAAAAAAAAAgBdAAUAAAAAAAAAAQBdAAQAAAAAAAAAAQAVAAQAAAAAAAAAAwAiAAUAAAAAAAAABAAZAAUAAAAAAAAABQA=")
+tile_set = ExtResource("3_rlump")
 
 [node name="Cow2" parent="." unique_id=1630202754 instance=ExtResource("5_sos87")]
 position = Vector2(475, 26)
@@ -116,12 +113,11 @@ offset_right = 1742.0
 offset_bottom = 110.0
 color = Color(0, 0, 0, 0.5372549)
 
-[node name="ColorRect4" type="ColorRect" parent="ColorRect4" unique_id=1492217075]
-layout_mode = 0
-offset_left = -477.0
-offset_top = 15.0
-offset_right = -333.0
-offset_bottom = 57.0
+[node name="ColorRect5" type="ColorRect" parent="." unique_id=1492217075]
+offset_left = 1189.0
+offset_top = 79.0
+offset_right = 1333.0
+offset_bottom = 121.0
 color = Color(0, 0, 0, 0.5372549)
 
 [node name="ColorRect3" type="ColorRect" parent="." unique_id=1270365280]
@@ -207,5 +203,14 @@ facing = 3
 
 [node name="Cow3" parent="." unique_id=313131455 instance=ExtResource("5_sos87")]
 position = Vector2(1429, 76)
+attack_scene = ExtResource("6_scca2")
+facing = 2
+
+[node name="Raven3" parent="." unique_id=1411786764 instance=ExtResource("8_fsic1")]
+position = Vector2(307, 35)
+dialog = SubResource("Resource_ip0q4")
+
+[node name="Skeleton" parent="." unique_id=387868282 instance=ExtResource("5_sos87")]
+position = Vector2(342, 45)
 attack_scene = ExtResource("6_scca2")
 facing = 2
