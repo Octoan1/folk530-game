@@ -20,7 +20,7 @@ metadata/_custom_type_script = "uid://dqvct5oo6moev"
 [sub_resource type="Resource" id="Resource_st7rb"]
 script = ExtResource("11_d8wq7")
 speaker = "Reginald"
-lines = PackedStringArray("You\'ve made good progress so far.", "But beware, as you near Frogbrodd the enemies will grow in number. ", "Keep pressing forward and rescue Sigrunn")
+lines = PackedStringArray("You\'ve made good progress so far.", "But beware, as you near Frogbrodd the enemies will grow in number. ", "Some enemies attack in bigger areas too.", "Keep pressing forward and rescue Sigrunn")
 metadata/_custom_type_script = "uid://b0xvcvwjdvcd2"
 
 [node name="Level 2" type="Node2D" unique_id=2091785654 node_paths=PackedStringArray("map", "wall_map", "player")]
