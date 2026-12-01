@@ -11,7 +11,7 @@
 [node name="Main" type="Node" unique_id=258118944 node_paths=PackedStringArray("main_menu")]
 script = ExtResource("1_bo1nx")
 main_menu = NodePath("MainMenu")
-levels = Array[PackedScene]([ExtResource("3_jjvhh"), ExtResource("4_6bp64"), ExtResource("6_ynf5e"), ExtResource("5_344ge")])
+levels = Array[PackedScene]([ExtResource("3_jjvhh"), ExtResource("4_6bp64"), ExtResource("5_344ge"), ExtResource("6_ynf5e")])
 
 [node name="MainMenu" parent="." unique_id=501020133 instance=ExtResource("2_6bp64")]
 
