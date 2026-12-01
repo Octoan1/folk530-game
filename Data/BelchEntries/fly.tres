@@ -1,16 +1,12 @@
 [gd_resource type="Resource" script_class="BelchEntry" format=3 uid="uid://cxiehphlimpqb"]
 
-[ext_resource type="Texture2D" uid="uid://ddlc0vcbeaev8" path="res://Assets/Objects/Baby Chicken Yellow.png" id="1_f48x6"]
+[ext_resource type="Texture2D" uid="uid://j2kfmog11q6w" path="res://Entities/Fly/fly.png" id="1_f48x6"]
 [ext_resource type="Script" uid="uid://bvjs7i15w4d6t" path="res://Components/BelchComponents/belch_entry.gd" id="1_ibvha"]
 [ext_resource type="PackedScene" uid="uid://ceybb838rnfwe" path="res://Entities/Fly/fly.tscn" id="2_d1pfb"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_h17od"]
-atlas = ExtResource("1_f48x6")
-region = Rect2(0, 32, 16, 16)
 
 [resource]
 script = ExtResource("1_ibvha")
 payload = ExtResource("2_d1pfb")
 kind = 1
-lob_texture = SubResource("AtlasTexture_h17od")
+lob_texture = ExtResource("1_f48x6")
 metadata/_custom_type_script = "uid://bvjs7i15w4d6t"

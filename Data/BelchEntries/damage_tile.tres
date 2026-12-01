@@ -1,15 +1,11 @@
 [gd_resource type="Resource" script_class="BelchEntry" format=3 uid="uid://bt2wi65qubyeq"]
 
 [ext_resource type="Script" uid="uid://bvjs7i15w4d6t" path="res://Components/BelchComponents/belch_entry.gd" id="1_fegfd"]
-[ext_resource type="Texture2D" uid="uid://bt723r2kgl2ou" path="res://Assets/Objects/Spring Crops.png" id="1_h5sor"]
+[ext_resource type="Texture2D" uid="uid://310ygjieq1ff" path="res://Entities/Boss/burn.png" id="1_h5sor"]
 [ext_resource type="PackedScene" uid="uid://dyl8lsfw3cfdp" path="res://Components/TileEffects/DamageTile/damage_tile.tscn" id="2_imisi"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_o6hvp"]
-atlas = ExtResource("1_h5sor")
-region = Rect2(112, 48, 16, 16)
 
 [resource]
 script = ExtResource("1_fegfd")
 payload = ExtResource("2_imisi")
-lob_texture = SubResource("AtlasTexture_o6hvp")
+lob_texture = ExtResource("1_h5sor")
 metadata/_custom_type_script = "uid://bvjs7i15w4d6t"

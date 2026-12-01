@@ -1,14 +1,10 @@
 [gd_scene format=3 uid="uid://b8ajbr0xmg7sx"]
 
-[ext_resource type="Texture2D" uid="uid://bt723r2kgl2ou" path="res://Assets/Objects/Spring Crops.png" id="1_fj0i0"]
 [ext_resource type="Script" uid="uid://dtpxjnr0xsnur" path="res://Components/TileEffects/SleepGoo/sleep_goo.gd" id="1_yjjg8"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_0t4wu"]
-atlas = ExtResource("1_fj0i0")
-region = Rect2(192, 80, 16, 16)
+[ext_resource type="Texture2D" uid="uid://cfpxskcr1ptgk" path="res://Entities/Boss/frozen.png" id="2_yjjg8"]
 
 [node name="SleepGoo" type="Node2D" unique_id=1334997351]
 script = ExtResource("1_yjjg8")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=232501033]
-texture = SubResource("AtlasTexture_0t4wu")
+texture = ExtResource("2_yjjg8")
