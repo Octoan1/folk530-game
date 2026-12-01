@@ -1,14 +1,10 @@
 [gd_scene format=3 uid="uid://ch2d03g37ld22"]
 
 [ext_resource type="Script" uid="uid://81nwr0unkw83" path="res://Components/TileEffects/DamageTile/damage_tile.gd" id="1_hlg4y"]
-[ext_resource type="Texture2D" uid="uid://c8etu11n77b5v" path="res://Assets/Objects/Interior.png" id="2_thjpn"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_0t4wu"]
-atlas = ExtResource("2_thjpn")
-region = Rect2(0, 16, 16, 16)
+[ext_resource type="Texture2D" uid="uid://cuv4b84vvg8hn" path="res://Entities/Boss/explosion.png" id="2_hlg4y"]
 
 [node name="Shockwave" type="Node2D" unique_id=847119809]
 script = ExtResource("1_hlg4y")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=370358747]
-texture = SubResource("AtlasTexture_0t4wu")
+texture = ExtResource("2_hlg4y")
