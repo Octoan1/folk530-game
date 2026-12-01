@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://dyl8lsfw3cfdp" path="res://Components/TileEffects/DamageTile/damage_tile.tscn" id="3_6siab"]
 [ext_resource type="PackedScene" uid="uid://cxleptkar3xq3" path="res://Components/TileEffects/HealthPickup/health_pickup.tscn" id="4_e6m7a"]
 [ext_resource type="PackedScene" uid="uid://b8ajbr0xmg7sx" path="res://Components/TileEffects/SleepGoo/sleep_goo.tscn" id="5_xi7sh"]
+[ext_resource type="PackedScene" uid="uid://bagbp7joy4ote" path="res://Components/TileEffects/DamageTile/damage_tile_inf.tscn" id="6_e6m7a"]
 
 [sub_resource type="TileSetScenesCollectionSource" id="TileSetScenesCollectionSource_mqm71"]
 scenes/1/scene = ExtResource("1_h3ghx")
@@ -12,6 +13,7 @@ scenes/2/scene = ExtResource("2_7cnqj")
 scenes/3/scene = ExtResource("3_6siab")
 scenes/4/scene = ExtResource("4_e6m7a")
 scenes/5/scene = ExtResource("5_xi7sh")
+scenes/7/scene = ExtResource("6_e6m7a")
 
 [resource]
 sources/0 = SubResource("TileSetScenesCollectionSource_mqm71")

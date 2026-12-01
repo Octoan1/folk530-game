@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://bagbp7joy4ote"]
+
+[ext_resource type="Script" uid="uid://81nwr0unkw83" path="res://Components/TileEffects/DamageTile/damage_tile.gd" id="1_ur3c3"]
+[ext_resource type="Texture2D" uid="uid://310ygjieq1ff" path="res://Entities/Boss/burn.png" id="2_46u84"]
+
+[node name="DamageTile" type="Node2D" unique_id=524163349]
+script = ExtResource("1_ur3c3")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1142812016]
+texture = ExtResource("2_46u84")

@@ -30,7 +30,7 @@ metadata/_custom_type_script = "uid://b0xvcvwjdvcd2"
 
 [sub_resource type="Resource" id="Resource_ip0q4"]
 script = ExtResource("12_0btjc")
-lines = PackedStringArray("There are some unique tiles ahead. Goo, fire, and hearts.", "Fire damages you when you walk on it. But picking up a heart heals you.", "The goo freezes you for one turn. Be careful not to get stuck.")
+lines = PackedStringArray("There are some unique tiles ahead. Goo, fire, and hearts.", "Fire damages you when you walk on it. But picking up a heart heals you.", "The goo freezes you for one turn. Be careful not to get stuck.", "One more thing, press z to fire arrows. ", "Everytime you fire an arrow or swing your sword, you\'ll have to move before firing again.")
 metadata/_custom_type_script = "uid://b0xvcvwjdvcd2"
 
 [node name="TestMap" type="Node2D" unique_id=1270691615 node_paths=PackedStringArray("map", "wall_map", "player")]
@@ -49,7 +49,7 @@ tile_map_data = PackedByteArray("AAAMAAEABQACAAIAAAAMAAIABQACAAIAAAAMAAMABQACAAI
 tile_set = ExtResource("2_evvlx")
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=934940415]
-tile_map_data = PackedByteArray("AAAEAAMAAAAAAAAAAQAFAAMAAAAAAAAAAQAGAAMAAAAAAAAAAQAHAAMAAAAAAAAAAQAEAAUAAAAAAAAAAgAGAAUAAAAAAAAAAgATAAAAAAAAAAAAAQAUAAAAAAAAAAAAAQAVAAAAAAAAAAAAAQAWAAAAAAAAAAAAAQAEAAcAAAAAAAAAAgAFAAcAAAAAAAAAAgAKAAMAAAAAAAAAAgAKAAQAAAAAAAAAAgAKAAUAAAAAAAAAAgAKAAYAAAAAAAAAAgAKAAcAAAAAAAAAAgAtAP7/AAAAAAAAAgAqAAgAAAAAAAAAAgAmAAUAAAAAAAAAAgAlAAIAAAAAAAAAAgAkAAYAAAAAAAAAAgAwAP//AAAAAAAAAgAyAAAAAAAAAAAAAgBdAAUAAAAAAAAAAQBdAAQAAAAAAAAAAQAVAAQAAAAAAAAAAwAiAAUAAAAAAAAABAAZAAUAAAAAAAAABQA=")
+tile_map_data = PackedByteArray("AAAEAAMAAAAAAAAAAQAFAAMAAAAAAAAAAQAGAAMAAAAAAAAAAQAHAAMAAAAAAAAAAQAEAAUAAAAAAAAAAgAGAAUAAAAAAAAAAgATAAAAAAAAAAAAAQAUAAAAAAAAAAAAAQAVAAAAAAAAAAAAAQAWAAAAAAAAAAAAAQAEAAcAAAAAAAAAAgAFAAcAAAAAAAAAAgAKAAMAAAAAAAAAAgAKAAQAAAAAAAAAAgAKAAUAAAAAAAAAAgAKAAYAAAAAAAAAAgAKAAcAAAAAAAAAAgAtAP7/AAAAAAAAAgAqAAgAAAAAAAAAAgAmAAUAAAAAAAAAAgAlAAIAAAAAAAAAAgAkAAYAAAAAAAAAAgAwAP//AAAAAAAAAgAyAAAAAAAAAAAAAgBdAAUAAAAAAAAAAQBdAAQAAAAAAAAAAQAiAAUAAAAAAAAABAAZAAUAAAAAAAAABQAVAAQAAAAAAAAABwA=")
 tile_set = ExtResource("3_rlump")
 
 [node name="Cow2" parent="." unique_id=1630202754 instance=ExtResource("5_sos87")]
@@ -209,8 +209,3 @@ facing = 2
 [node name="Raven3" parent="." unique_id=1411786764 instance=ExtResource("8_fsic1")]
 position = Vector2(307, 35)
 dialog = SubResource("Resource_ip0q4")
-
-[node name="Skeleton" parent="." unique_id=387868282 instance=ExtResource("5_sos87")]
-position = Vector2(342, 45)
-attack_scene = ExtResource("6_scca2")
-facing = 2
