@@ -6,12 +6,13 @@
 [ext_resource type="PackedScene" uid="uid://cujydggancv5j" path="res://Scenes/Levels/tutorial_map.tscn" id="3_jjvhh"]
 [ext_resource type="PackedScene" uid="uid://gj8kt82s2xsx" path="res://Scenes/Levels/Level 1.tscn" id="4_6bp64"]
 [ext_resource type="PackedScene" uid="uid://baw3libijh8lc" path="res://Scenes/Levels/Level 2.tscn" id="5_344ge"]
+[ext_resource type="PackedScene" uid="uid://cj6y2dw2a2eca" path="res://Scenes/Levels/Sigrunn Conclusion.tscn" id="6_344ge"]
 [ext_resource type="PackedScene" uid="uid://5fuq5uimmhjc" path="res://Scenes/Levels/Boss Level.tscn" id="6_ynf5e"]
 
 [node name="Main" type="Node" unique_id=258118944 node_paths=PackedStringArray("main_menu")]
 script = ExtResource("1_bo1nx")
 main_menu = NodePath("MainMenu")
-levels = Array[PackedScene]([ExtResource("3_jjvhh"), ExtResource("4_6bp64"), ExtResource("5_344ge"), ExtResource("6_ynf5e")])
+levels = Array[PackedScene]([ExtResource("3_jjvhh"), ExtResource("4_6bp64"), ExtResource("5_344ge"), ExtResource("6_ynf5e"), ExtResource("6_344ge")])
 
 [node name="MainMenu" parent="." unique_id=501020133 instance=ExtResource("2_6bp64")]
 
