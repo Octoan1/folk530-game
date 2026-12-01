@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" uid="uid://dyl8lsfw3cfdp" path="res://Components/TileEffects/DamageTile/damage_tile.tscn" id="12_pyxqh"]
 [ext_resource type="PackedScene" uid="uid://cxleptkar3xq3" path="res://Components/TileEffects/HealthPickup/health_pickup.tscn" id="13_fv1d2"]
 [ext_resource type="PackedScene" uid="uid://ceybb838rnfwe" path="res://Entities/Fly/fly.tscn" id="14_lgbpm"]
+[ext_resource type="PackedScene" uid="uid://4gcmjo3sl268" path="res://Entities/Door/door.tscn" id="15_aflja"]
 
 [node name="TestMap" type="Node2D" unique_id=1270691615 node_paths=PackedStringArray("map", "wall_map", "player")]
 script = ExtResource("1_gtn6y")
@@ -56,3 +57,7 @@ goo_scene = ExtResource("11_aflja")
 damage_scene = ExtResource("12_pyxqh")
 pickup_scene = ExtResource("13_fv1d2")
 fly_scene = ExtResource("14_lgbpm")
+
+[node name="Door" parent="." unique_id=274219408 node_paths=PackedStringArray("required_enemies") instance=ExtResource("15_aflja")]
+position = Vector2(187, 180)
+required_enemies = [NodePath("../FollowEnemy")]
