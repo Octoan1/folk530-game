@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://5gh85ip65588" path="res://Entities/Boss/boss.tscn" id="4_etqm1"]
 [ext_resource type="PackedScene" uid="uid://vv40gfq7vlvh" path="res://Entities/Player/player.tscn" id="5_tp2yp"]
 [ext_resource type="PackedScene" uid="uid://dqfm2y4mt6bvk" path="res://Entities/Boss/Tongue/tongue.tscn" id="5_wbd11"]
+[ext_resource type="Resource" uid="uid://bcf1pc0dv3bn8" path="res://Data/BelchEntries/boss_belch_table.tres" id="6_efo56"]
 [ext_resource type="PackedScene" uid="uid://dexrbkkkyxvhe" path="res://Entities/Skeleton/Attack/TileAttack.tscn" id="6_nufay"]
 [ext_resource type="Resource" uid="uid://368y0ud5mhw8" path="res://Data/Attack Patterns/front_3.tres" id="6_wbd11"]
 [ext_resource type="Script" uid="uid://beqdfr6m8q5yh" path="res://Scenes/Testing/tile_effect_test.gd" id="9_nufay"]
@@ -36,8 +37,8 @@ tile_set = ExtResource("3_j4d6u")
 position = Vector2(-43, -45)
 tongue_scene = ExtResource("5_wbd11")
 force_attack = true
-debug_attack = 2
-rng_seed = 123
+debug_attack = 1
+belch_table = ExtResource("6_efo56")
 health = 1
 attack_scene = ExtResource("6_nufay")
 

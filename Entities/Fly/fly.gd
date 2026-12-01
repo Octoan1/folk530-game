@@ -6,7 +6,6 @@ extends Enemy
 
 @onready var hit_area: Area2D = $HitArea
 
-var just_spawned: bool = true ## True until the first turn after spawning, so the player gets a turn to react.
 var has_hit: bool = false ## True once it has hurt the player, so it can only hit once.
 
 ## Makes the fly act from the turn list, ignore ground effects, and not block any cell.
@@ -24,9 +23,6 @@ func _ready() -> void:
 ## Waits one turn after spawning, then flies along the shortest path toward the player.
 ## The hit itself is handled by collision, not by this function.
 func take_turn() -> void:
-	if just_spawned:
-		just_spawned = false
-		return
 	if not is_instance_valid(GridWorld.player) or GridWorld.player.health_component.is_dead:
 		return
 

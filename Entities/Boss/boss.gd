@@ -5,6 +5,7 @@ enum AttackType { JUMP, BELCH, TONGUE }
 enum State { IDLE, ATTACKING, RECOVERING }
 
 const MAX_TONGUE_LENGTH: int = 64 ## Safety cap so a map with no walls can't loop forever.
+const BELCH_WAVES: int = 3 ## How many waves one belch shoots.
 
 @export var recovery_turns: int = 2 ## Turns the boss does nothing after an attack, giving the player a window to hit it.
 @export var tongue_scene: PackedScene ## The Tongue scene to spawn when the tongue attack fires.
@@ -14,10 +15,26 @@ const MAX_TONGUE_LENGTH: int = 64 ## Safety cap so a map with no walls can't loo
 @export var debug_attack: AttackType = AttackType.JUMP ## The attack used while force_attack is on.
 @export var rng_seed: int = 0 ## When not 0, the boss's randomness is reproducible.
 
+@export_group("Belch")
+@export var belch_table: BelchTable ## What the belch can shoot, with weights.
+@export var targets_per_wave: int = 4 ## How many tiles each wave lands on.
+@export var player_targets: int = 1 ## How many of those tiles are within 1 tile of the player.
+@export var belch_range: int = 6 ## How far from the boss, in tiles, shots can land.
+@export var belch_tint: Color = Color(0.6, 1.0, 0.6) ## Color of the belch warning tiles.
+@export var mouth_offset: Vector2 = Vector2.ZERO ## Where arcs start, relative to the boss's center.
+@export var lob_height: float = 24.0 ## How high the arcs peak, in pixels.
+@export var lob_duration: float = 0.45 ## How long each arc takes, in seconds.
+
 var tongue_telegraph: Telegraph ## The warning shown for the pending tongue, or null.
 var tongue_direction: Vector2i = Vector2i.ZERO ## The direction of the pending tongue.
 var tongue_length: int = 0 ## How many cells long the pending tongue is.
 var tongue_node: Tongue ## The visual currently playing, or null.
+
+var belch_telegraph: Telegraph ## The warning for the wave that launches next.
+var belch_plan: Dictionary[Vector2i, BelchEntry] = {} ## What each warned tile will receive.
+var active_telegraphs: Array[Telegraph] = [] ## Every warning with arcs still on the way.
+var active_lobs: Array[Lob] = [] ## The arcs currently in the air.
+var lobs_in_flight: int = 0 ## How many arcs have not landed yet.
 
 var state: State = State.IDLE ## What the boss is currently doing.
 var current_attack: AttackType = AttackType.JUMP ## The attack in progress, or the last one used.
@@ -94,7 +111,7 @@ func _start_attack(type: AttackType) -> void:
 		AttackType.JUMP:
 			attack_turns_left = 2
 		AttackType.BELCH:
-			attack_turns_left = 2
+			_start_belch()
 		AttackType.TONGUE:
 			_start_tongue()
 	print("Boss starts %s" % AttackType.keys()[type])
@@ -103,11 +120,13 @@ func _start_attack(type: AttackType) -> void:
 ## [return] True when the attack has finished and the boss should recover.
 func _advance_attack() -> bool:
 	attack_turns_left -= 1
-	if attack_turns_left > 0:
-		return false
-	if current_attack == AttackType.TONGUE:
-		_fire_tongue()
-	return true
+	match current_attack:
+		AttackType.BELCH:
+			_advance_belch()
+		AttackType.TONGUE:
+			if attack_turns_left <= 0:
+				_fire_tongue()
+	return attack_turns_left <= 0
 
 ## Cancels anything in progress, then removes the boss.
 func die() -> void:
@@ -117,6 +136,14 @@ func die() -> void:
 		tongue_telegraph = null
 	if is_instance_valid(tongue_node):
 		tongue_node.queue_free()
+	for telegraph: Telegraph in active_telegraphs:
+		telegraph.clear()
+	active_telegraphs.clear()
+	belch_telegraph = null
+	for lob: Lob in active_lobs:
+		if is_instance_valid(lob):
+			lob.queue_free()
+	active_lobs.clear()
 	super()
 
 ## Picks a direction and length, then shows the warning. The tongue lands next turn.
@@ -223,3 +250,118 @@ func _get_tongue_cells(direction: Vector2i, length: int) -> Array[Vector2i]:
 		for i: int in range(length):
 			cells.append(start + direction * i)
 	return cells
+
+## Starts the belch: switches to the belch pose and warns about the first wave.
+func _start_belch() -> void:
+	attack_turns_left = BELCH_WAVES
+	_set_pose("Belch")
+	_plan_belch_wave()
+
+## Launches the warned wave, then warns about the next one if there is one.
+func _advance_belch() -> void:
+	_launch_belch_wave()
+	if attack_turns_left > 0:
+		_plan_belch_wave()
+	else:
+		_set_pose("Idle")
+
+## Plays an animation by name if the boss has an animation player with it.
+## [param animation_name] The animation to play.
+func _set_pose(animation_name: String) -> void:
+	if anim_player != null and anim_player.has_animation(animation_name):
+		anim_player.play(animation_name)
+
+## Chooses the next wave's tiles and what each one receives, then shows the warning.
+func _plan_belch_wave() -> void:
+	assert(belch_table != null, "%s has no belch_table assigned" % name)
+	var cells: Array[Vector2i] = _choose_belch_cells()
+	belch_plan.clear()
+	for cell: Vector2i in cells:
+		belch_plan[cell] = belch_table.pick(rng)
+	belch_telegraph = show_telegraph(cells, null, belch_tint)
+	active_telegraphs.append(belch_telegraph)
+
+## Sends one arc to every tile of the warned wave.
+func _launch_belch_wave() -> void:
+	var telegraph: Telegraph = belch_telegraph
+	var plan: Dictionary[Vector2i, BelchEntry] = belch_plan.duplicate()
+	belch_telegraph = null
+	belch_plan.clear()
+	if telegraph == null:
+		return
+	if telegraph.cells.is_empty():
+		active_telegraphs.erase(telegraph)
+		return
+
+	var start_world: Vector2 = global_position + mouth_offset
+	for cell: Vector2i in telegraph.cells.duplicate():
+		var entry: BelchEntry = plan[cell]
+		var lob: Lob = Lob.new()
+		get_parent().add_child(lob)
+		lob.landed.connect(_on_lob_landed.bind(lob, cell, entry, telegraph))
+		active_lobs.append(lob)
+		lobs_in_flight += 1
+		lob.fly(entry.lob_texture, start_world, GridWorld.cell_to_world(cell), lob_height, lob_duration)
+	_set_animating(true)
+
+## Creates the shot's contents where an arc landed, and unlocks input after the last one.
+## [param lob] The arc that landed.
+## [param cell] The tile it landed on.
+## [param entry] What it carried.
+## [param telegraph] The warning that tile belonged to.
+func _on_lob_landed(lob: Lob, cell: Vector2i, entry: BelchEntry, telegraph: Telegraph) -> void:
+	active_lobs.erase(lob)
+	telegraph.clear_cell(cell)
+	if telegraph.cells.is_empty():
+		active_telegraphs.erase(telegraph)
+
+	match entry.kind:
+		BelchEntry.Kind.EFFECT:
+			GridWorld.add_effect(entry.payload, cell)
+		BelchEntry.Kind.ENTITY:
+			GridWorld.spawn_entity(entry.payload, cell, get_parent())
+
+	lobs_in_flight = maxi(0, lobs_in_flight - 1)
+	if lobs_in_flight == 0:
+		_set_animating(false)
+
+## Picks the tiles for one wave: some near the player, the rest anywhere in range.
+## [return] The chosen tiles, with no repeats.
+func _choose_belch_cells() -> Array[Vector2i]:
+	var center: Vector2i = grid_position + size / 2
+	var footprint: Array[Vector2i] = get_footprint()
+	var player_cell: Vector2i = center
+	if is_instance_valid(GridWorld.player):
+		player_cell = GridWorld.player.grid_position
+
+	var candidates: Array[Vector2i] = []
+	var near_player: Array[Vector2i] = []
+	for x: int in range(center.x - belch_range, center.x + belch_range + 1):
+		for y: int in range(center.y - belch_range, center.y + belch_range + 1):
+			var cell: Vector2i = Vector2i(x, y)
+			if footprint.has(cell) or not GridWorld.is_walkable(cell):
+				continue
+			if GridWorld.is_occupied(cell) and cell != player_cell:
+				continue
+			candidates.append(cell)
+			if maxi(absi(cell.x - player_cell.x), absi(cell.y - player_cell.y)) <= 1:
+				near_player.append(cell)
+
+	var chosen: Array[Vector2i] = []
+	_draw_random_cells(near_player, player_targets, chosen)
+	_draw_random_cells(candidates, targets_per_wave - chosen.size(), chosen)
+	return chosen
+
+## Moves random cells from a pool into the chosen list, skipping any already chosen.
+## [param pool] The cells to pick from.
+## [param count] How many to pick, at most.
+## [param chosen] The list to add to.
+func _draw_random_cells(pool: Array[Vector2i], count: int, chosen: Array[Vector2i]) -> void:
+	var available: Array[Vector2i] = []
+	for cell: Vector2i in pool:
+		if not chosen.has(cell):
+			available.append(cell)
+	for _i: int in range(mini(count, available.size())):
+		var index: int = rng.randi_range(0, available.size() - 1)
+		chosen.append(available[index])
+		available.remove_at(index)
