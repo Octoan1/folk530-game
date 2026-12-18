@@ -26,7 +26,7 @@ metadata/_custom_type_script = "uid://b0xvcvwjdvcd2"
 [sub_resource type="Resource" id="Resource_41abc"]
 script = ExtResource("12_0btjc")
 speaker = "Ronny"
-lines = PackedStringArray("Go forward, use your swrod to slay the Hunding clan", "Watch out, they\'ll attack if you step in front of them.")
+lines = PackedStringArray("Go forward, use your sword to slay the Hunding clan", "Watch out, they\'ll attack if you step in front of them.")
 metadata/_custom_type_script = "uid://b0xvcvwjdvcd2"
 
 [sub_resource type="Resource" id="Resource_ip0q4"]
